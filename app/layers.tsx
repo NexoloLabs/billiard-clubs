@@ -1,0 +1,238 @@
+import Image from 'next/image';
+import type { ReactNode } from 'react';
+import { artwork, type AssetName } from './artwork';
+import { Icon } from './icons';
+import { site, type Photo } from './catalog';
+
+const sizes: Partial<Record<AssetName, string>> = {
+  'title-main': '(max-width:700px) 53vw, (max-width:1050px) 31vw, 28vw',
+  'title-formats': '(max-width:700px) 43vw, 23vw',
+  'title-group': '(max-width:700px) 71vw, 23vw',
+  'title-when': '(max-width:700px) 47vw, 26vw',
+  'word-upper': '(max-width:700px) 86px, (max-width:1000px) 110px, 12vw',
+  'word-wall': '(max-width:700px) 14vw, 6vw',
+  player: '(max-width:700px) 95vw,(max-width:1050px) 47vw,39vw',
+  'player-b': '(max-width:880px) 100vw,35vw',
+  portrait: '(max-width:700px) 45vw,(max-width:880px) 25vw,16vw',
+  ball: '(max-width:700px) 32vw,17vw',
+  rack: '(max-width:700px) 42vw,28vw',
+  table: '(max-width:700px) 80vw,44vw',
+  'table-east': '(max-width:700px) 70vw,38vw',
+  lamp: '(max-width:700px) 40vw,22vw',
+  'lamp-east': '(max-width:700px) 38vw,19vw',
+  chalk: '(max-width:700px) 25vw,15vw',
+  cue: '(max-width:880px) 110vw,53vw',
+  rail: '(max-width:880px) 122vw,42vw',
+  'west-trees': '(max-width:700px) 83vw,42vw',
+  'east-trees': '(max-width:700px) 60vw,31vw',
+  felt: '(max-width:700px) 145vw,100vw',
+  cushion: '(max-width:700px) 145vw,100vw',
+  interior: '(max-width:700px) 120vw,78vw',
+  entrance: '(max-width:700px) 199vw,100vw',
+  wall: '(max-width:700px) 199vw,100vw',
+  paving: '(max-width:700px) 199vw,100vw',
+  'window-light': '(max-width:700px) 125vw,80vw',
+};
+
+type ArtProps = { name: AssetName; slot: string; style?: string; critical?: boolean };
+export function Art({ name, slot, style = '', critical = false }: ArtProps) {
+  const [width, height, small] = artwork[name];
+  const size = slot.includes('view-')
+    ? name === 'table' || name === 'table-east'
+      ? '(max-width:700px) 71vw,780px'
+      : name === 'chalk'
+        ? '(max-width:700px) 34vw,334px'
+        : '(max-width:700px) 110vw,1280px'
+    : (sizes[name] ?? '100vw');
+  const phone = (
+    { ceiling: 'ceiling-m', glass: 'glass-m', glints: 'glints-m' } as Record<string, string>
+  )[name];
+  return (
+    <span className={'asset ' + style} data-layer={slot} aria-hidden="true">
+      <picture data-object={name}>
+        {phone && (
+          <source
+            media="(max-width: 700px) and (orientation: portrait)"
+            srcSet={'/art/' + phone + '.webp'}
+          />
+        )}
+        {!!small && (
+          <source
+            sizes={size}
+            srcSet={'/art/' + name + '-sm.webp ' + small + 'w, /art/' + name + '.webp ' + width + 'w'}
+          />
+        )}
+        <Image
+          unoptimized
+          draggable={false}
+          width={width}
+          height={height}
+          alt=""
+          src={'/art/' + name + '.webp'}
+          loading={critical ? 'eager' : 'lazy'}
+          fetchPriority={critical && (name === 'player' || name === 'ceiling') ? 'high' : undefined}
+        />
+      </picture>
+    </span>
+  );
+}
+export function Sign({
+  name,
+  children,
+}: {
+  name: 'title-main' | 'title-formats' | 'title-group' | 'title-when';
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <span className="sr">{children}</span>
+      <Art name={name} slot={name} critical={name === 'title-main'} />
+    </>
+  );
+}
+export function Brand({ footer = false }: { footer?: boolean }) {
+  return (
+    <a className="brand" href="#hero" aria-label={site.name + ', наверх'}>
+      <Icon name="mark" />
+      <Art name="word-upper" slot={footer ? 'word-footer' : 'word-header'} critical={!footer} />
+    </a>
+  );
+}
+export function HeroArt() {
+  return (
+    <div className="scene hero-art" aria-hidden="true">
+      <div className="glass-room" data-assembly="club-room">
+        <Art name="ceiling" slot="hero-clean" style="fill" critical />
+        <span className="pane" data-assembly="partition">
+          <Art name="glass" slot="hero-partition" style="fill" critical />
+          <Art name="glints" slot="hero-reflection" style="fill accent-glint" critical />
+        </span>
+      </div>
+      <div className="hero-player" data-assembly="standing-player">
+        <Art name="cue" slot="hero-cue" style="hero-wood" critical />
+        <Art name="player" slot="hero-athlete" style="fill" critical />
+        <Art name="grip" slot="hero-fingers" style="hero-grip" critical />
+      </div>
+      <span className="hero-shadow" data-light="hero-type" />
+    </div>
+  );
+}
+function Sphere({ slot }: { slot: string }) {
+  return (
+    <span className="sphere" data-assembly={slot}>
+      <span className="cast" data-light={slot + '-cast'} />
+      <span className="contact" data-light={slot + '-occlusion'} />
+      <Art name="ball" slot={slot + '-resin'} />
+    </span>
+  );
+}
+export function Macro() {
+  return (
+    <div className="scene macro" aria-hidden="true">
+      <Art name="felt" slot="games-felt" style="fill" />
+      <Art name="cushion" slot="games-cushion" style="fill" />
+      <span className="macro-shade" data-light="macro-type" />
+      <Sphere slot="games-ball" />
+    </div>
+  );
+}
+export function Shot() {
+  return (
+    <div className="scene action-art" aria-hidden="true">
+      <Art name="interior" slot="shot-room" style="fill" />
+      <Art name="felt" slot="shot-felt" style="shot-felt" />
+      <Art name="rail" slot="shot-rail" style="shot-rail" />
+      <div className="bent" data-assembly="shot-setup">
+        <span className="bridge-shadow" data-light="shot-fingers-cast" />
+        <Art name="player-b" slot="shot-player" style="fill" />
+        <Art name="cue" slot="shot-cue" style="shot-stick" />
+        <Art name="hand-rear" slot="shot-hand" style="hand-rear" />
+        <Art name="hand-bridge" slot="shot-bridge" style="hand-front" />
+        <Sphere slot="shot-ball" />
+      </div>
+      <span className="action-tick" data-light="action-line" />
+    </div>
+  );
+}
+export function Dusk() {
+  return (
+    <div className="scene dusk-art" aria-hidden="true">
+      <div className="street" data-assembly="forecourt">
+        <Art name="sky" slot="dusk-sky" style="dusk-sky" />
+        <Art name="paving" slot="dusk-path" style="fill" />
+        <Art name="west-trees" slot="dusk-elm" style="left-elm" />
+        <Art name="east-trees" slot="dusk-linden" style="right-elm" />
+        <Art name="entrance" slot="dusk-door" style="fill" />
+        <span className="bronze" data-assembly="inscribed-wall">
+          <Art name="wall" slot="dusk-wall" style="fill" />
+          <span className="wall-word" data-assembly="plaque">
+            <Icon name="mark" />
+            <Art name="word-wall" slot="dusk-letters" />
+          </span>
+        </span>
+        <Art name="window-light" slot="dusk-glint" style="fill accent-glint" />
+      </div>
+      <span className="dusk-shade" data-light="dusk-type" />
+    </div>
+  );
+}
+function Table({ id, side }: { id: string; side: string }) {
+  const k = id + '-' + side;
+  return (
+    <span className={'table-set ' + side} data-assembly={k}>
+      <span className="table-shadow" data-light={k + '-shadow'} />
+      <Art name={side === 'right' ? 'table-east' : 'table'} slot={k + '-table'} />
+      <span className="bar-light" data-assembly={k + '-lamp'}>
+        <span className="bar-cone" data-light={k + '-glow'} />
+        <Art name={side === 'right' ? 'lamp-east' : 'lamp'} slot={k + '-lamp-source'} />
+      </span>
+    </span>
+  );
+}
+export function Still({ item, view = false }: { item: Photo; view?: boolean }) {
+  const id = (view ? 'view-' : '') + item.id;
+  return (
+    <span
+      role="img"
+      aria-label={item.alt}
+      className={'scene gallery-scene ' + item.scene}
+      data-assembly={id}
+    >
+      {item.scene === 'still' ? (
+        <>
+          <Art name="felt" slot={id + '-felt'} style="fill" />
+          <span className="chalk-piece" data-assembly={id + '-cube'}>
+            <span className="chalk-shadow" data-light={id + '-cast'} />
+            <Art name="chalk" slot={id + '-chalk'} />
+          </span>
+          <Art name="cue" slot={id + '-cue'} style="shaft" />
+        </>
+      ) : (
+        <>
+          <Art name="interior" slot={id + '-hall'} style="fill" />
+          {item.scene === 'aisle' ? (
+            <>
+              <Table id={id} side="left" />
+              <Table id={id} side="right" />
+            </>
+          ) : (
+            <Table id={id} side="center" />
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+export function Rack() {
+  return (
+    <div className="scene rack-art" aria-hidden="true">
+      <Art name="felt" slot="meet-velvet" style="fill" />
+      <Art name="rail" slot="meet-rail" style="rack-rail" />
+      <div className="rack" data-assembly="rack">
+        <span className="rack-shadows" data-light="rack-cast">
+          <Art name="rack" slot="meet-frame" />
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env*
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.DS_Store
+/PLAN.md
+/TEMPLATE_MANIFEST.json
+/ADAPTATION_GUIDE.md
+/assets-master/
+/evidence/
