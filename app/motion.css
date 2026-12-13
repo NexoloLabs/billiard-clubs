@@ -1,0 +1,364 @@
+/* No script or motion permission is needed to read the page. */
+.book,
+.lens {
+  display: contents;
+}
+.lens-air,
+#curtain {
+  display: none;
+}
+.lens > section {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-enter='waiting'] #curtain,
+:root[data-enter='error'] #curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--page);
+  color: var(--heading);
+  font:
+    500 14px/1.35 Arial,
+    sans-serif;
+}
+:root[data-enter] body > :not(#curtain) {
+  visibility: hidden;
+}
+#curtain .logo {
+  position: relative;
+  color: var(--accent);
+  width: 74px;
+}
+#curtain .icon {
+  width: 100%;
+  height: auto;
+  stroke-width: 1.55;
+}
+#curtain .glow {
+  position: absolute;
+  inset: 0;
+  color: white;
+  mask-image: linear-gradient(112deg, transparent 37%, black 50%, transparent 63%);
+  mask-size: 340% 100%;
+}
+#curtain [data-error],
+#curtain [data-emergency] {
+  display: none;
+}
+:root[data-enter='error'] #curtain [data-loading] {
+  display: none;
+}
+:root[data-enter='error'] #curtain [data-error],
+:root[data-enter='error'] #curtain [data-emergency] {
+  display: block;
+  max-width: 31ch;
+  text-align: center;
+  padding: 8px;
+}
+#curtain [data-error] a {
+  text-decoration: underline;
+}
+.no-script {
+  max-width: 55ch;
+  padding: 15px var(--rail);
+  color: var(--body);
+}
+@keyframes polish {
+  from {
+    mask-position: 100% center;
+  }
+  to {
+    mask-position: 0 center;
+  }
+}
+@keyframes glass-in {
+  from {
+    opacity: 0.52;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes field-in {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-enter='waiting'] #curtain .glow {
+    animation: polish 1.14s ease-in-out infinite;
+  }
+  .panel[open] {
+    animation: glass-in 0.18s cubic-bezier(0.16, 0.76, 0.26, 1);
+  }
+  .panel[open]::backdrop {
+    animation: field-in 0.145s ease-out;
+  }
+  .panel[open] .menu-list a {
+    animation: field-in 0.2s ease-out;
+  }
+  .panel[open] .menu-list a:nth-child(even) {
+    animation-duration: 0.26s;
+  }
+  .pill,
+  .square,
+  .arrow-circle,
+  .choices button,
+  .game-title,
+  .text-action,
+  .top-nav a,
+  .to-top {
+    transition:
+      background-color 0.15s ease-out,
+      border-color 0.15s ease-out,
+      color 0.13s ease-out;
+  }
+  :is(a, button) [data-icon='arrow'],
+  :is(a, button) [data-icon='back'],
+  :is(a, button) [data-icon='up'] {
+    transition: translate 0.18s cubic-bezier(0.2, 0.6, 0.28, 1);
+  }
+  :is(a, button):focus-visible [data-icon='arrow'],
+  :root[data-mouse] :is(button:enabled, a):hover [data-icon='arrow'] {
+    translate: 3px 0;
+  }
+  :root[data-mouse] button:enabled:hover [data-icon='back'] {
+    translate: -3px 0;
+  }
+  :root[data-mouse] a:hover [data-icon='up'] {
+    translate: 0 -3px;
+  }
+  :is(a, button):active [data-icon='arrow'] {
+    translate: 1.5px 0;
+  }
+  .choices button:active,
+  .pill:active,
+  .square:enabled:active {
+    border-color: var(--active);
+    background: var(--control);
+  }
+  .pill:active,
+  .square:enabled:active {
+    color: var(--heading);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        content-visibility 0.205s allow-discrete,
+        block-size 0.205s cubic-bezier(0.2, 0.7, 0.25, 1);
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+:root[data-profile='flow'] .panel[open] {
+  animation-duration: 0.13s;
+}
+:root[data-profile='flow'] .pill:active {
+  background: var(--active);
+  color: var(--page);
+}
+[data-path='travel'] {
+  opacity: 0;
+  pointer-events: none;
+  fill: var(--heading);
+  stroke: var(--page);
+  stroke-width: 1;
+}
+
+[data-loading='decoded_or_ready'] {
+  background-image: none !important;
+}
+[data-art-error] img {
+  opacity: 0;
+}
+.asset[data-art-error] > picture {
+  background-image: var(--stand-in, var(--thumbnail));
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.asset.fill[data-art-error] > picture {
+  background-size: cover;
+}
+h1:has(.asset[data-art-error]) .sr,
+h2:has(.asset[data-art-error]) .sr {
+  position: relative;
+  clip-path: none;
+  display: block;
+  width: auto;
+  height: auto;
+  white-space: normal;
+  font:
+    500 clamp(24px, 4vw, 85px)/0.95 var(--display),
+    sans-serif;
+}
+:is(h1, h2):has(.asset[data-art-error]) .asset {
+  display: none;
+}
+.brand:has(.asset[data-art-error])::after {
+  content: attr(aria-label);
+  font-size: 0.77em;
+}
+.brand:has(.asset[data-art-error]) .asset {
+  display: none;
+}
+:root[data-profile] :is(.scene, h1, h2, .brand) .asset:not([data-art-error]) img[data-loading='loading'] {
+  background-image: var(--thumbnail);
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+:root[data-profile] .scene .asset.fill:not([data-art-error]) img[data-loading='loading'] {
+  background-size: cover;
+}
+:root[data-mouse] .hero-player,
+:root[data-mouse] .glass-room {
+  transform-origin: 50% 50%;
+}
+.sphere .asset::before,
+.shot-stick::before,
+.shaft::before,
+.rack .asset::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--sheen, 0);
+  z-index: 2;
+  pointer-events: none;
+}
+.sphere .asset::before {
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 29% 15%, rgba(255, 255, 255, 0.62), transparent 30%);
+}
+.shot-stick::before,
+.shaft::before {
+  background: linear-gradient(90deg, transparent 19%, #fffaca 61%, transparent 89%);
+  clip-path: polygon(10% 47%, 92% 43%, 93% 54%, 10% 57%);
+}
+.rack .asset {
+  position: relative;
+}
+.rack .asset::before {
+  opacity: var(--rim, 0);
+  background: linear-gradient(
+    106deg,
+    transparent calc(var(--pass, 0%) - 13%),
+    #fcebb4 var(--pass, 0%),
+    transparent calc(var(--pass, 0%) + 12%)
+  );
+  mask: var(--cutout, none) center / 100% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.book[data-sticky] {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  height: calc(var(--stage-height) + var(--travel));
+  margin-top: calc(-1 * var(--first-overlap));
+  margin-bottom: calc(-1 * var(--last-overlap));
+}
+main:has(.book[data-sticky]) > :is(#hero, #rates) {
+  z-index: 1;
+}
+main:has(.book[data-sticky]) > #rates {
+  background: var(--page);
+}
+.book[data-sticky] .lens {
+  display: block;
+  position: sticky;
+  top: 0;
+  overflow: clip;
+  height: var(--stage-height);
+  isolation: isolate;
+  background: var(--page);
+}
+.book[data-sticky] .lens-air {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--page);
+  pointer-events: none;
+}
+.book[data-sticky] .lens-air::after,
+.book[data-sticky] .lens-air::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.book[data-sticky] .lens-air::before {
+  opacity: var(--cold, 1);
+  background: radial-gradient(ellipse at 44% 42%, #17242b 0, transparent 74%);
+}
+.book[data-sticky] .lens-air::after {
+  opacity: var(--warm, 0);
+  background: radial-gradient(ellipse at 54% 46%, #351e15, transparent 72%);
+}
+.book[data-sticky] .lens > section {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: 0 -50%;
+  width: 100%;
+  background-color: transparent !important;
+}
+.book[data-sticky] .lens > section[inert] {
+  pointer-events: none;
+  user-select: none;
+}
+.book[data-sticky] .action-art {
+  background-color: transparent;
+}
+.book[data-sticky] .example {
+  border-color: rgb(255 255 255 / calc(var(--edge-alpha, 1) * 0.17));
+  background: transparent;
+}
+.book[data-sticky] .shared-ball {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+}
+@media print {
+  #curtain {
+    display: none !important;
+  }
+  :root[data-enter] body > * {
+    visibility: visible;
+  }
+  .book[data-sticky],
+  .book[data-sticky] .lens {
+    display: contents;
+  }
+  .book[data-sticky] .lens > section {
+    position: relative;
+    translate: none;
+    top: auto;
+  }
+  .book[data-sticky] .lens > section :is(div, span, p, h2, button, a, details) {
+    opacity: revert !important;
+    clip-path: none !important;
+    visibility: visible !important;
+  }
+  .shared-ball,
+  .lens-air {
+    display: none !important;
+  }
+}

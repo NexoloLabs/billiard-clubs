@@ -104,7 +104,7 @@ function Games({ formats }: { formats: Format[] }) {
     );
   };
   return (
-    <section id="games" className={many ? 'many-games' : ''} aria-labelledby="formats-title">
+    <section id="games" tabIndex={-1} className={many ? 'many-games' : ''} aria-labelledby="formats-title">
       <div className="game-scene">
         <Macro />
         <div className="game-title-box">
@@ -225,13 +225,7 @@ function Voices({ items }: { items: Review[] }) {
         <h2 id="review-title">{site.headings.reviews}</h2>
       </div>
       <div className="quotes">{items.slice(0, capacities.reviews).map(row)}</div>
-      <More
-        items={items}
-        capacity={capacities.reviews}
-        label="Все отзывы"
-        group="quotes"
-        render={row}
-      />
+      <More items={items} capacity={capacities.reviews} label="Все отзывы" group="quotes" render={row} />
     </section>
   );
 }
@@ -333,13 +327,7 @@ function Footer({ items }: { items: Link[] }) {
       <Brand footer />
       <nav aria-label="Меню в подвале">
         {items.slice(0, capacities.menu).map(link)}
-        <More
-          items={items}
-          capacity={capacities.menu}
-          label="Все разделы"
-          group="links"
-          render={link}
-        />
+        <More items={items} capacity={capacities.menu} label="Все разделы" group="links" render={link} />
       </nav>
       <a className="to-top" href="#hero">
         Наверх
@@ -375,32 +363,37 @@ export default function Page() {
             <p className="note">{site.introNote}</p>
           </div>
         </section>
-        <Games formats={formats} />
-        <section id="group-example" className="group" aria-labelledby="example-title">
-          <div className="group-intro">
-            <p className="tag">Партия</p>
-            <h2 id="example-title">
-              <Sign name="title-group">{site.sample}</Sign>
-            </h2>
-            <p>{site.introGroup}</p>
+        <div className="book">
+          <div className="lens">
+            <div className="lens-air" aria-hidden="true" />
+            <Games formats={formats} />
+            <section id="group-example" tabIndex={-1} className="group" aria-labelledby="example-title">
+              <div className="group-intro">
+                <p className="tag">Партия</p>
+                <h2 id="example-title">
+                  <Sign name="title-group">{site.sample}</Sign>
+                </h2>
+                <p>{site.introGroup}</p>
+              </div>
+              <Stories items={examples} />
+              <Shot />
+            </section>
+            <section id="when" tabIndex={-1} className="when" aria-labelledby="when-title">
+              <Dusk />
+              <div className="when-intro">
+                <p className="tag">Ваша игра</p>
+                <h2 id="when-title">
+                  <Sign name="title-when">{site.when}</Sign>
+                </h2>
+              </div>
+              <div className="when-action">
+                <p>{site.next}</p>
+                <Ask>{site.action}</Ask>
+              </div>
+              <p className="note">{site.whenNote}</p>
+            </section>
           </div>
-          <Stories items={examples} />
-          <Shot />
-        </section>
-        <section id="when" className="when" aria-labelledby="when-title">
-          <Dusk />
-          <div className="when-intro">
-            <p className="tag">Ваша игра</p>
-            <h2 id="when-title">
-              <Sign name="title-when">{site.when}</Sign>
-            </h2>
-          </div>
-          <div className="when-action">
-            <p>{site.next}</p>
-            <Ask>{site.action}</Ask>
-          </div>
-          <p className="note">{site.whenNote}</p>
-        </section>
+        </div>
         <Rates items={rates} />
         <section id="venue" className="bounds breathing venue" aria-labelledby="venue-title">
           <div className="intro">

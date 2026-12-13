@@ -99,21 +99,6 @@
   height: 119%;
   aspect-ratio: 2/3;
 }
-.hero-grip {
-  position: absolute;
-  left: 84.277%;
-  top: 65.104%;
-  width: 15.723%;
-}
-.hero-wood {
-  position: absolute;
-  left: 92.1%;
-  top: 72.45%;
-  width: 124%;
-  translate: -75% -50%;
-  rotate: 27deg;
-  transform-origin: 75% 50%;
-}
 .hero-label {
   position: absolute;
   z-index: 1;
@@ -282,7 +267,7 @@
   margin-top: 1.15vw;
   max-width: 16ch;
 }
-.game-choice:is(:hover, :focus-visible) .game-title {
+.game-choice:is(:is(:root[data-mouse] *:hover), :focus-visible) .game-title {
   color: var(--active);
 }
 .format-list .under {
@@ -801,7 +786,7 @@
   width: 1.15em;
   height: 1.15em;
 }
-.open-photo:hover .magnify {
+.open-photo:is(:root[data-mouse] *:hover) .magnify {
   border-color: var(--outline);
   color: var(--active);
 }

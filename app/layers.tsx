@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import type { ReactNode } from 'react';
 import { artwork, type AssetName } from './artwork';
 import { Icon } from './icons';
@@ -11,7 +11,7 @@ const sizes: Partial<Record<AssetName, string>> = {
   'title-when': '(max-width:700px) 47vw, 26vw',
   'word-upper': '(max-width:700px) 86px, (max-width:1000px) 110px, 12vw',
   'word-wall': '(max-width:700px) 14vw, 6vw',
-  player: '(max-width:700px) 95vw,(max-width:1050px) 47vw,39vw',
+  player: '(max-width:700px) 76vw,(max-width:1050px) 54vw,43vw',
   'player-b': '(max-width:880px) 100vw,35vw',
   portrait: '(max-width:700px) 45vw,(max-width:880px) 25vw,16vw',
   ball: '(max-width:700px) 32vw,17vw',
@@ -47,6 +47,19 @@ export function Art({ name, slot, style = '', critical = false }: ArtProps) {
   const phone = (
     { ceiling: 'ceiling-m', glass: 'glass-m', glints: 'glints-m' } as Record<string, string>
   )[name];
+  // Next/Image computes the responsive native props. Keep decoding in the
+  // readiness coordinator: a client wrapper would call decode() on every
+  // lazy art layer again during hydration, ahead of the actual first frame.
+  const { props } = getImageProps({
+    unoptimized: true,
+    draggable: false,
+    width,
+    height,
+    alt: '',
+    src: '/art/' + name + '.webp',
+    loading: critical ? 'eager' : 'lazy',
+    fetchPriority: critical ? 'high' : 'low',
+  });
   return (
     <span className={'asset ' + style} data-layer={slot} aria-hidden="true">
       <picture data-object={name}>
@@ -62,16 +75,7 @@ export function Art({ name, slot, style = '', critical = false }: ArtProps) {
             srcSet={'/art/' + name + '-sm.webp ' + small + 'w, /art/' + name + '.webp ' + width + 'w'}
           />
         )}
-        <Image
-          unoptimized
-          draggable={false}
-          width={width}
-          height={height}
-          alt=""
-          src={'/art/' + name + '.webp'}
-          loading={critical ? 'eager' : 'lazy'}
-          fetchPriority={critical && (name === 'player' || name === 'ceiling') ? 'high' : undefined}
-        />
+        <img {...props} alt="" />
       </picture>
     </span>
   );
@@ -103,15 +107,13 @@ export function HeroArt() {
     <div className="scene hero-art" aria-hidden="true">
       <div className="glass-room" data-assembly="club-room">
         <Art name="ceiling" slot="hero-clean" style="fill" critical />
-        <span className="pane" data-assembly="partition">
+        <span className="pane" data-assembly="partition" data-support="pool-table">
           <Art name="glass" slot="hero-partition" style="fill" critical />
           <Art name="glints" slot="hero-reflection" style="fill accent-glint" critical />
         </span>
       </div>
-      <div className="hero-player" data-assembly="standing-player">
-        <Art name="cue" slot="hero-cue" style="hero-wood" critical />
+      <div className="hero-player" data-assembly="standing-player" data-support="two-handed-cue">
         <Art name="player" slot="hero-athlete" style="fill" critical />
-        <Art name="grip" slot="hero-fingers" style="hero-grip" critical />
       </div>
       <span className="hero-shadow" data-light="hero-type" />
     </div>

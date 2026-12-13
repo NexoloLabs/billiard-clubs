@@ -342,27 +342,27 @@ details[open] > summary :is([data-icon='more'], .closed-label) {
   --control-side: 44px;
 }
 @media (hover: hover) {
-  .pill:hover,
-  .round:hover .arrow-circle,
-  .square:enabled:hover {
+  .pill:is(:root[data-mouse] *:hover),
+  .round:is(:root[data-mouse] *:hover) .arrow-circle,
+  .square:enabled:is(:root[data-mouse] *:hover) {
     background: var(--active);
     border-color: var(--active);
     color: var(--page);
   }
-  .round:hover,
-  .text-action:enabled:hover,
-  .under:hover,
-  .to-top:hover,
-  a:hover,
-  .top-nav button:hover,
-  summary:hover {
+  .round:is(:root[data-mouse] *:hover),
+  .text-action:enabled:is(:root[data-mouse] *:hover),
+  .under:is(:root[data-mouse] *:hover),
+  .to-top:is(:root[data-mouse] *:hover),
+  a:is(:root[data-mouse] *:hover),
+  .top-nav button:is(:root[data-mouse] *:hover),
+  summary:is(:root[data-mouse] *:hover) {
     color: var(--heading);
     text-decoration: underline;
     text-underline-offset: 0.32em;
   }
-  .game-choice:hover,
-  .brand:hover,
-  .to-top:hover {
+  .game-choice:is(:root[data-mouse] *:hover),
+  .brand:is(:root[data-mouse] *:hover),
+  .to-top:is(:root[data-mouse] *:hover) {
     text-decoration: none;
   }
 }

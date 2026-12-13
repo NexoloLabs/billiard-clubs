@@ -165,10 +165,10 @@ select {
   color: var(--active);
   border-color: var(--active);
 }
-.choices button:hover,
-.field input:hover,
-.field select:hover,
-textarea:hover {
+.choices button:is(:root[data-mouse] *:hover),
+.field input:is(:root[data-mouse] *:hover),
+.field select:is(:root[data-mouse] *:hover),
+textarea:is(:root[data-mouse] *:hover) {
   border-color: var(--active);
 }
 .cost {

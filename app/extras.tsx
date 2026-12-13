@@ -47,8 +47,8 @@ export function PairSheet() {
             <>
               <p className="note" role="status">
                 Каждый сыграет с каждым один раз. Заходов: {rows.length}.{' '}
-                {players === 3 && tables === 2 ? 'Второй стол останется свободным.' : ''} Обозначьте
-                себя буквами.
+                {players === 3 && tables === 2 ? 'Второй стол останется свободным.' : ''} Обозначьте себя
+                буквами.
               </p>
               <ol className="match-list">
                 {rows.map(({ matches, waiting }, i) => (
@@ -110,15 +110,7 @@ export function BankShot() {
             aria-label={'Цель: ' + (pocket ? 'правая' : 'левая') + ' угловая луза. ' + result}
           >
             <rect x="-12" y="-12" width="424" height="224" rx="8" fill="var(--plot)" />
-            <rect
-              x="0"
-              y="0"
-              width="400"
-              height="200"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.5"
-            />
+            <rect x="0" y="0" width="400" height="200" stroke="currentColor" fill="none" strokeWidth="1.5" />
             {[0, 1, 2].flatMap((a) =>
               [0, 1].map((b) => (
                 <circle
@@ -145,16 +137,10 @@ export function BankShot() {
               strokeWidth="2.7"
               fill="none"
             />
+            <circle aria-hidden="true" data-path="travel" r="6" />
             <circle cx={x * 200} cy={y * 200} r="10.5" fill="currentColor" />
             <path d={'M ' + hit * 200 + ' -6 l6 6 -6 6 -6 -6 Z'} fill="var(--signal)" />
-            <circle
-              cx={end * 200}
-              cy={200}
-              r="15"
-              stroke="var(--signal)"
-              strokeWidth="2.5"
-              fill="none"
-            />
+            <circle cx={end * 200} cy={200} r="15" stroke="var(--signal)" strokeWidth="2.5" fill="none" />
           </svg>
           <p className="focus-note" role="status">
             {result}
