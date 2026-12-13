@@ -128,7 +128,16 @@ export function localScenes(signal: AbortSignal, wide: boolean) {
   ) {
     document.querySelectorAll<HTMLElement>(selector).forEach((base) => {
       const paint = make(base);
-      cues.push({ base, local, draw: (x) => paint(rise((start - x) / (start - end))) });
+      let previous = -1;
+      cues.push({
+        base,
+        local,
+        draw: (x) => {
+          const t = rise((start - x) / (start - end));
+          if (previous !== t || local) paint(t);
+          previous = t;
+        },
+      });
     });
   }
   attach('.game-scene .sphere', 0.9, 0.48, true, (base) => {
@@ -209,7 +218,9 @@ export function localScenes(signal: AbortSignal, wide: boolean) {
       if ((c.local && pinned) || !c.base.offsetWidth || !c.base.closest('[data-media="decoded_or_ready"]'))
         continue;
       const box = c.base.getBoundingClientRect();
-      if (box.top > innerHeight + 120 || box.bottom < -120) continue;
+      // Lights and room plates extend beyond their lower trigger object.
+      // Set the clamped end states even before a table enters; otherwise a
+      // reverse approach sees a different crop from the forward approach.
       next.push([c, (box.top + box.height * 0.5) / innerHeight]);
     }
     for (const [c, x] of next) c.draw(x);

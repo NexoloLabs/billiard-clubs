@@ -31,9 +31,6 @@
   }
 }
 @media (max-width: 1250px) {
-  .format-list .under {
-    font-size: 12px;
-  }
   .game-scene .format-list {
     padding-right: 2.6vw;
   }
@@ -110,9 +107,6 @@
   .format-list > div:nth-child(odd) {
     border: 0;
   }
-  .format-list .under {
-    min-height: 40px;
-  }
   .game-title-box {
     margin-top: 1.48vw;
   }
@@ -167,9 +161,6 @@
   .story-actions .round {
     font-size: 11px;
     gap: 10px;
-  }
-  .story-actions .under {
-    margin-left: 54px;
   }
   .action-art {
     left: 71.55%;
@@ -239,9 +230,6 @@
   }
   .group-intro h2 {
     width: 27vw;
-  }
-  .story-actions .under {
-    margin-left: 0;
   }
   .example {
     grid-template-columns: 40% 1fr;
@@ -484,10 +472,6 @@
   .format-list.rest {
     padding: 0;
   }
-  .format-list .under {
-    font-size: 13px;
-    min-height: 44px;
-  }
   .game-title {
     font-size: 13px;
   }
@@ -519,9 +503,6 @@
     margin-block: 5vw;
     gap: 12px;
     flex-wrap: wrap;
-  }
-  .story-actions .under {
-    margin-left: 0;
   }
   .story-frame {
     grid-column: 1;
@@ -811,32 +792,14 @@
   .fields.triple select {
     padding-inline: 0.6em;
   }
-  .cost .total,
-  .cost .share {
-    display: grid;
-    gap: 7px;
-    justify-items: start;
-  }
-  .cost strong {
-    text-align: left;
-  }
   #message-draft .choices {
     display: grid;
   }
   .choices button {
     justify-content: space-between;
   }
-  .pair {
-    font-size: 1.28em;
-  }
-  .pair-grid {
-    gap: 14px;
-  }
   .large-photo .gallery-scene {
     aspect-ratio: 1.4;
-  }
-  #pair-schedule .fields {
-    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 380px) {
@@ -864,9 +827,6 @@
     display: grid;
     justify-items: start;
     gap: 3px;
-  }
-  .story-actions .under {
-    margin-left: 54px;
   }
   .when-action {
     flex-wrap: wrap;

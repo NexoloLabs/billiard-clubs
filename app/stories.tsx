@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Ask, Panel, Stepper } from './actions';
 import { Art, Still } from './layers';
 import { Icon } from './icons';
-import { PairSheet } from './extras';
 import { gamers, desk, hour } from './rules';
 import { type Example, type Photo, capacities, site } from './catalog';
 export function Stories({ items }: { items: Example[] }) {
@@ -12,18 +11,9 @@ export function Stories({ items }: { items: Example[] }) {
   return (
     <>
       <div className="story-actions">
-        <Ask
-          look="round"
-          spec={{
-            kind: 'table',
-            players: selected.players,
-            tables: selected.tables,
-            hours: selected.hours,
-          }}
-        >
-          Взять за основу
+        <Ask look="round" spec={{ kind: 'table', practice: false }}>
+          Выбрать стол
         </Ask>
-        <PairSheet />
       </div>
       <div className="story-frame">
         <div className="example" data-id={selected.id} aria-live="polite">

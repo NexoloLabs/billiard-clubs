@@ -96,8 +96,6 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
     { signal },
   );
   // Record changes are authoritative. The transition never controls selection or copy.
-  let previousPath = '';
-  let lastTrace: Animation | undefined;
   let activeImage: HTMLElement | null = null;
   const live = new Set<Animation>();
   const run = (node: Element, keyframes: Keyframe[], opts: KeyframeAnimationOptions) => {
@@ -121,6 +119,19 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
       activeImage !== node
     )
       return;
+    const line =
+      node.closest('figure')?.querySelector('figcaption') ??
+      node.closest('.example')?.querySelector('.stats > p') ??
+      node.closest('.large-photo')?.querySelector('p');
+    if (line)
+      run(
+        line,
+        [
+          { translate: '5px 0', opacity: 0.76 },
+          { translate: '0 0', opacity: 1 },
+        ],
+        { duration: 255, easing: 'cubic-bezier(.16,.76,.26,1)' },
+      );
     run(
       node,
       [
@@ -133,39 +144,9 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
       },
     );
   }
-  function trace() {
-    const path = document.querySelector<SVGPolylineElement>('#bank-shot [data-path=reflection]');
-    const point = document.querySelector<SVGCircleElement>('#bank-shot [data-path=travel]');
-    if (!path || !point) {
-      previousPath = '';
-      return;
-    }
-    const points = path.getAttribute('points') ?? '';
-    const changed = !!previousPath && previousPath !== points;
-    previousPath = points;
-    if (!changed || reduced()) return;
-    lastTrace?.cancel();
-    const length = path.getTotalLength(),
-      middle = path.points.getItem(1),
-      from = path.points.getItem(0);
-    const stop = Math.hypot(middle.x - from.x, middle.y - from.y) / length;
-    const offsets = [0, 0.03, stop, Math.min(0.98, stop + 0.028), 0.94, 1];
-    const keys = offsets.map((t, i) => {
-      const p = path.getPointAtLength(i === 3 ? length * stop : t * length);
-      return {
-        offset: t,
-        transform: 'translate(' + p.x + 'px,' + p.y + 'px)',
-        opacity: i === 0 || i === 5 ? 0 : 1,
-      };
-    });
-    lastTrace = run(point, keys, { duration: innerWidth <= 700 ? 470 : 680, easing: 'linear' });
-  }
   const obs = new MutationObserver((records) => {
-    let changed = false;
     for (const change of records) {
       const target = change.target as HTMLElement;
-      if (target.closest('#bank-shot') || target.matches('body,main') || change.type === 'childList')
-        changed = true;
       const frame = target.closest('.photo-grid,.large-photo,.story-frame');
       if (!frame) continue;
       if (change.type === 'attributes' && change.attributeName === 'class' && !target.matches('figure'))
@@ -178,16 +159,14 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
         void picture(el);
       }
     }
-    if (changed) trace();
   });
   obs.observe(document.body, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['points', 'class', 'data-id'],
+    attributeFilter: ['class', 'data-id'],
   });
   const stop = () => {
-    lastTrace?.cancel();
     for (const a of live) a.cancel();
     live.clear();
   };

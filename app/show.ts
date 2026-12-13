@@ -1,5 +1,6 @@
 import { desktop, frame, prepare, prepareType, readyPhoto, reduced, visible } from './media';
 import { aim, localScenes } from './surfaces';
+import { direct } from './light';
 import { bindControls } from './controls';
 
 export type Reel = {
@@ -70,6 +71,22 @@ export function startShow() {
         duration: phone ? 220 : 350,
       }),
     ];
+    for (const [i, node] of [
+      ...document.querySelectorAll<HTMLElement>(
+        '#club-header .brand .icon, #club-header .brand .asset, .top-nav a, .menu-toggle .icon, .hero-label, .offer .tag',
+      ),
+    ].entries()) {
+      if (!node.offsetWidth) continue;
+      run.push(
+        node.animate(
+          [
+            { translate: (i === 0 ? -7 : 6) + 'px 0', opacity: 0.76 },
+            { translate: '0 0', opacity: 1 },
+          ],
+          { ...timing, duration: (phone ? 145 : 212) + Math.min(i, 7) * 18 },
+        ),
+      );
+    }
     cleanup?.signal.addEventListener('abort', () => run.forEach((a) => a.cancel()), { once: true });
     performance.mark('duplet:entry');
   }
@@ -122,7 +139,12 @@ export function startShow() {
     const fine = desktop();
     root.dataset.profile = fine ? 'desktop' : 'flow';
     if (fine) aim(hero, inner);
-    redraw = localScenes(inner, fine);
+    const local = localScenes(inner, fine);
+    const follow = direct(inner, fine);
+    redraw = () => {
+      local();
+      follow();
+    };
     void loadReel(id, inner);
   }
 

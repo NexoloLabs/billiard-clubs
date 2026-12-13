@@ -19,7 +19,6 @@
   --pictogram: var(--lime);
   --line: #303338;
   --input-line: #68727c;
-  --plot: #273c44;
   --error: #ffb6a4;
   --shadow: #020304;
   --copper: #b28c6e;
@@ -240,7 +239,6 @@ small {
 .text-action,
 .round,
 .square,
-.under,
 .to-top {
   display: inline-flex;
   align-items: center;
@@ -296,15 +294,6 @@ small {
   font-weight: 400;
   letter-spacing: 0;
 }
-.under {
-  font-size: var(--note-size);
-  color: var(--body);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-decoration-line: underline;
-  text-underline-offset: 0.25em;
-  text-decoration-color: var(--input-line);
-}
 .menu-toggle {
   display: none;
 }
@@ -351,7 +340,6 @@ details[open] > summary :is([data-icon='more'], .closed-label) {
   }
   .round:is(:root[data-mouse] *:hover),
   .text-action:enabled:is(:root[data-mouse] *:hover),
-  .under:is(:root[data-mouse] *:hover),
   .to-top:is(:root[data-mouse] *:hover),
   a:is(:root[data-mouse] *:hover),
   .top-nav button:is(:root[data-mouse] *:hover),

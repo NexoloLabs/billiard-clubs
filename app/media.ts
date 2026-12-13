@@ -38,7 +38,7 @@ export function readyPhoto(image: HTMLImageElement): Promise<boolean> {
       if (!image.complete || !image.naturalWidth) throw new Error('empty');
       if (source(image) !== url) return readyPhoto(image);
       decoded.set(image, url);
-      if (image.closest('.rack'))
+      if (image.closest('.rack,.shot-stick,.shaft,.street .accent-glint'))
         image.closest<HTMLElement>('.asset')?.style.setProperty('--cutout', 'url("' + url + '")');
       image.dataset.loading = 'decoded_or_ready';
       image.closest('.asset')?.removeAttribute('data-art-error');

@@ -44,9 +44,9 @@ export function Art({ name, slot, style = '', critical = false }: ArtProps) {
         ? '(max-width:700px) 34vw,334px'
         : '(max-width:700px) 110vw,1280px'
     : (sizes[name] ?? '100vw');
-  const phone = (
-    { ceiling: 'ceiling-m', glass: 'glass-m', glints: 'glints-m' } as Record<string, string>
-  )[name];
+  const phone = ({ ceiling: 'ceiling-m', glass: 'glass-m', glints: 'glints-m' } as Record<string, string>)[
+    name
+  ];
   // Next/Image computes the responsive native props. Keep decoding in the
   // readiness coordinator: a client wrapper would call decode() on every
   // lazy art layer again during hydration, ahead of the actual first frame.
@@ -64,10 +64,7 @@ export function Art({ name, slot, style = '', critical = false }: ArtProps) {
     <span className={'asset ' + style} data-layer={slot} aria-hidden="true">
       <picture data-object={name}>
         {phone && (
-          <source
-            media="(max-width: 700px) and (orientation: portrait)"
-            srcSet={'/art/' + phone + '.webp'}
-          />
+          <source media="(max-width: 700px) and (orientation: portrait)" srcSet={'/art/' + phone + '.webp'} />
         )}
         {!!small && (
           <source
@@ -110,6 +107,7 @@ export function HeroArt() {
         <span className="pane" data-assembly="partition" data-support="pool-table">
           <Art name="glass" slot="hero-partition" style="fill" critical />
           <Art name="glints" slot="hero-reflection" style="fill accent-glint" critical />
+          <span className="lacquer" data-light="table-return" />
         </span>
       </div>
       <div className="hero-player" data-assembly="standing-player" data-support="two-handed-cue">
@@ -194,12 +192,7 @@ function Table({ id, side }: { id: string; side: string }) {
 export function Still({ item, view = false }: { item: Photo; view?: boolean }) {
   const id = (view ? 'view-' : '') + item.id;
   return (
-    <span
-      role="img"
-      aria-label={item.alt}
-      className={'scene gallery-scene ' + item.scene}
-      data-assembly={id}
-    >
+    <span role="img" aria-label={item.alt} className={'scene gallery-scene ' + item.scene} data-assembly={id}>
       {item.scene === 'still' ? (
         <>
           <Art name="felt" slot={id + '-felt'} style="fill" />

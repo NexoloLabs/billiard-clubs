@@ -175,14 +175,6 @@
   background: var(--active);
   color: var(--page);
 }
-[data-path='travel'] {
-  opacity: 0;
-  pointer-events: none;
-  fill: var(--heading);
-  stroke: var(--page);
-  stroke-width: 1;
-}
-
 [data-loading='decoded_or_ready'] {
   background-image: none !important;
 }

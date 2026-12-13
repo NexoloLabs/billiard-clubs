@@ -270,10 +270,6 @@
 .game-choice:is(:is(:root[data-mouse] *:hover), :focus-visible) .game-title {
   color: var(--active);
 }
-.format-list .under {
-  margin-top: 0.25em;
-  text-align: left;
-}
 #games > .note {
   position: absolute;
   left: 50%;
@@ -331,9 +327,6 @@
 }
 .story-actions .round {
   font-size: clamp(11px, 0.89vw, 20px);
-}
-.story-actions .under {
-  margin-left: calc(var(--control-side) + clamp(12px, 1.25vw, 28px));
 }
 .story-frame {
   grid-column: 2;

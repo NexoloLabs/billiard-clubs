@@ -5,7 +5,7 @@ import type { Link } from './catalog';
 import type { RequestSpec } from './rules';
 
 export const requestEvent = 'duplet:request';
-export function openInquiry(detail: RequestSpec) {
+function openInquiry(detail: RequestSpec) {
   document.dispatchEvent(new CustomEvent(requestEvent, { detail }));
 }
 export function Ask({
@@ -227,21 +227,12 @@ export function Num({
     </label>
   );
 }
-export function Copy({
-  content,
-  label = 'Скопировать',
-  target,
-}: {
-  content: string;
-  label?: string;
-  target?: string;
-}) {
+export function Copy({ content, target }: { content: string; target: string }) {
   const [attempt, set] = useState<{ value: string; ok: boolean } | null>(null);
   const current = attempt?.value === content ? attempt : null;
-  const fallback = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (!current || current.ok) return;
-    const item = target ? (document.getElementById(target) as HTMLTextAreaElement) : fallback.current;
+    const item = document.getElementById(target) as HTMLTextAreaElement | null;
     item?.focus();
     item?.select();
   }, [current, target]);
@@ -257,14 +248,11 @@ export function Copy({
     <div className="copy-action">
       <button type="button" className="text-action" disabled={!content.trim()} onClick={copy}>
         <Icon name="copy" />
-        {label}
+        Скопировать
       </button>
       <span role="status">
         {current ? (current.ok ? 'Текст скопирован.' : 'Скопируйте выделенный текст вручную.') : ''}
       </span>
-      {!target && current && !current.ok && (
-        <textarea ref={fallback} aria-label="Текст для копирования" readOnly rows={5} value={content} />
-      )}
     </div>
   );
 }

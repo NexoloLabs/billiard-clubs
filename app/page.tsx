@@ -15,7 +15,6 @@ import {
 } from './catalog';
 import { rub, type Rate } from './rules';
 import { Ask, Menu } from './actions';
-import { BankShot } from './extras';
 import { Brand, Sign, HeroArt, Dusk, Macro, Shot, Rack } from './layers';
 import { Stories, Gallery } from './stories';
 import { Icon } from './icons';
@@ -77,7 +76,6 @@ function Header({ items }: { items: Link[] }) {
   );
 }
 function Games({ formats }: { formats: Format[] }) {
-  const practice = formats.find((x) => x.ask?.practice || x.icon === 'chalk')?.id ?? formats[0].id;
   const many = formats.slice(0, 4).some((x) => x.label.length > 12 || x.detail.length > 38);
   const render = (x: Format) => {
     const visuals = (
@@ -99,7 +97,6 @@ function Games({ formats }: { formats: Format[] }) {
             {visuals}
           </Ask>
         )}
-        {x.id === practice && <BankShot />}
       </div>
     );
   };
@@ -353,6 +350,18 @@ export default function Page() {
               <span key={text}>{text}</span>
             ))}
           </div>
+          <button
+            type="button"
+            className="light-toggle"
+            hidden
+            aria-pressed="false"
+            aria-label="Пауза света на столе"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path className="stop" d="M8 5v14m8-14v14" fill="none" stroke="currentColor" strokeWidth="3" />
+              <path className="play" d="M7 4v16l12-8z" fill="currentColor" />
+            </svg>
+          </button>
           <div className="offer">
             <p className="tag">{site.top}</p>
             <h1 id="hero-title" tabIndex={-1}>
@@ -402,7 +411,9 @@ export default function Page() {
           </div>
           <Gallery photos={photos} />
         </section>
-        <Events items={events} />
+        <div className="takeover">
+          <Events items={events} />
+        </div>
         <Voices items={reviews} />
         <Answers items={questions} />
         <Steps />

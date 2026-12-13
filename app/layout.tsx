@@ -7,6 +7,7 @@ import './tools.css';
 import './small.css';
 import './motion.css';
 import './stills.css';
+import './light.css';
 import { Icon } from './icons';
 import { Projection } from './performance';
 
@@ -86,7 +87,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
         {children}
         <noscript>
-          <p className="no-script">Для расчёта стоимости и подготовки сообщения включите JavaScript.</p>
+          <p className="no-script">Для подготовки сообщения включите JavaScript.</p>
         </noscript>
         <Projection />
       </body>

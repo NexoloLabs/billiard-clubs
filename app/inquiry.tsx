@@ -7,8 +7,6 @@ import {
   desk,
   hour,
   localDay,
-  rub,
-  split,
   type Rate,
   type RequestSpec,
   type Intent,
@@ -59,7 +57,6 @@ function compose(spec: RequestSpec, f: Fields, rate?: Rate) {
   const day = f.day ? 'Желаемая дата: ' + formattedDay(f.day) + '.' : '';
   let greeting = 'Добрый день!';
   const activity = spec.context ? 'Тема: ' + spec.context + '.' : '';
-  const result = split(rate, f.players, f.tables, f.hours);
   switch (spec.kind) {
     case 'table':
       greeting +=
@@ -73,19 +70,8 @@ function compose(spec: RequestSpec, f: Fields, rate?: Rate) {
         count(f.hours, hour) +
         '.';
       if (spec.practice) greeting += ' Хочу тренироваться самостоятельно.';
-      if (spec.bank) greeting += ' Тема: дуплет через борт.';
       if (day) greeting += ' ' + day;
       if (f.time) greeting += ' Начало: ' + f.time + '.';
-      if (result)
-        greeting +=
-          '\n' +
-          (rate?.source === 'illustrative'
-            ? 'Пример расчёта, не цена клуба: '
-            : 'Предварительный расчёт: ') +
-          rub(result.sum) +
-          ' за игру. ' +
-          result.splitText +
-          '.';
       greeting += '\nСколько это будет стоить и что входит в цену?';
       break;
     case 'host':
@@ -112,38 +98,6 @@ function compose(spec: RequestSpec, f: Fields, rate?: Rate) {
   }
   return [greeting, activity, f.note.trim()].filter(Boolean).join('\n');
 }
-function Cost({ rate, f }: { rate?: Rate; f: Fields }) {
-  const result = split(rate, f.players, f.tables, f.hours);
-  return (
-    <section id="split-cost" className="cost" aria-labelledby="split-title">
-      <h3 id="split-title">Сколько с игрока?</h3>
-      <div aria-live="polite" aria-atomic="true">
-        {result ? (
-          <>
-            <div className="total">
-              <span>
-                {rate?.title} · {count(f.tables, desk)} · {count(f.hours, hour)}
-              </span>
-              <strong>{rub(result.sum)}</strong>
-            </div>
-            <div className="share">
-              <span>{count(f.players, gamers)}</span>
-              <strong>{result.splitText}</strong>
-            </div>
-          </>
-        ) : (
-          <p>Попросим клуб уточнить стоимость в сообщении.</p>
-        )}
-      </div>
-      <p className="note">
-        {rate?.source === 'verified'
-          ? 'Предварительный расчёт.'
-          : 'Пример расчёта. Не предложение клуба.'}{' '}
-        Для другого количества укажите пожелания в вопросе.
-      </p>
-    </section>
-  );
-}
 export function Inquiry({ rates }: { rates: Rate[] }) {
   const [purpose, select] = useState<RequestSpec | null>(null);
   const [form, setForm] = useState<Fields>(initial);
@@ -160,16 +114,13 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
       let spec = (e as CustomEvent<RequestSpec>).detail;
       const old = previous.current;
       if (spec.kind === 'table' && Object.keys(spec).length === 1 && old.kind === 'table')
-        spec = { kind: 'table', practice: old.practice, bank: old.bank };
+        spec = { kind: 'table', practice: old.practice };
       previous.current = spec;
       const last = remembered.current[spec.kind];
       select(spec);
       setForm((f) => ({
         ...(spec.kind === old.kind ? f : { ...(last ?? initial), note: f.note }),
         ...(spec.rate ? { game: spec.rate } : {}),
-        ...(spec.players ? { players: spec.players } : {}),
-        ...(spec.hours ? { hours: spec.hours } : {}),
-        ...(spec.tables ? { tables: spec.tables } : {}),
       }));
       setErrors({});
       setToday(localDay());
@@ -224,7 +175,7 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
             <form noValidate onSubmit={next} autoComplete="off">
               {spec.practice && (
                 <p className="focus-note">
-                  {spec.bank ? 'Дуплет через борт. ' : ''}Самостоятельная тренировка, без тренера.
+                  Самостоятельная тренировка, без тренера.
                 </p>
               )}
               {spec.context && <p>{spec.context}</p>}
@@ -310,7 +261,6 @@ export function Inquiry({ rates }: { rates: Rate[] }) {
                   </p>
                 </>
               )}
-              {kind === 'table' && <Cost rate={selected} f={form} />}
               <label className="field">
                 Свой вопрос
                 <textarea
