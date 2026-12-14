@@ -180,9 +180,17 @@ export function Dusk() {
     </div>
   );
 }
-/** Optical line follows the lower luminous pixels in the lamp artwork
- * (1136 × 463 and proportional small variant), not the picture box centre. */
-function TableBeam({ slot }: { slot: string }) {
+/** Use the distinct lower luminous strips of the west/centre and east
+ * artwork, not the transparent rectangle or a floating wall gradient.
+ * Points are in lamp-width units (1000 maps to the painted lamp width).
+ * The whole rig, including the open end of the cone, follows the mount. */
+function TableBeam({ slot, side }: { slot: string; side: 'center' | 'left' | 'right' }) {
+  const east = side === 'right';
+  const density = side === 'center' ? 1 : 0.83;
+  const cutoff = east ? 'M-320 412 L1320 347 V935 H-320 Z' : 'M-320 349 L1320 412 V935 H-320 Z';
+  const penumbra = east
+    ? 'M25 400 L974 361 Q1162 622 1294 935 H-143 Q-66 585 25 400Z'
+    : 'M25 361 L974 397 Q1032 579 1210 935 H-290 Q-205 667 25 361Z';
   return (
     <svg
       className="bar-cone bar-cone--emitter"
@@ -192,23 +200,23 @@ function TableBeam({ slot }: { slot: string }) {
       focusable="false"
     >
       <defs>
-        <linearGradient id={slot + '-falloff'} gradientUnits="userSpaceOnUse" x1="501" y1="376" x2="412" y2="886">
-          <stop stopColor="#f3e7c7" stopOpacity=".33" />
-          <stop offset=".18" stopColor="#eddfc2" stopOpacity=".22" />
-          <stop offset=".47" stopColor="#d7e1df" stopOpacity=".096" />
-          <stop offset=".75" stopColor="#c8d6d1" stopOpacity=".027" />
+        <linearGradient id={slot + '-falloff'} gradientUnits="userSpaceOnUse" x1="501" y1="376" x2={east ? '602' : '412'} y2="886">
+          <stop stopColor="#f3e7c7" stopOpacity={0.33 * density} />
+          <stop offset=".18" stopColor="#eddfc2" stopOpacity={0.22 * density} />
+          <stop offset=".47" stopColor="#d7e1df" stopOpacity={0.096 * density} />
+          <stop offset=".75" stopColor="#c8d6d1" stopOpacity={0.027 * density} />
           <stop offset="1" stopColor="#c8d6d1" stopOpacity="0" />
         </linearGradient>
         <filter id={slot + '-penumbra'} x="-20%" y="-28%" width="140%" height="156%">
           <feGaussianBlur stdDeviation="25 9" />
         </filter>
         <clipPath id={slot + '-source'}>
-          <path d="M-320 349 L1320 412 V935 H-320 Z" />
+          <path d={cutoff} />
         </clipPath>
       </defs>
       <g clipPath={'url(#' + slot + '-source)'}>
         <path
-          d="M25 361 L974 397 Q1032 579 1210 935 H-290 Q-205 667 25 361Z"
+          d={penumbra}
           fill={'url(#' + slot + '-falloff)'}
           filter={'url(#' + slot + '-penumbra)'}
         />
@@ -216,18 +224,14 @@ function TableBeam({ slot }: { slot: string }) {
     </svg>
   );
 }
-function Table({ id, side }: { id: string; side: string }) {
+function Table({ id, side }: { id: string; side: 'center' | 'left' | 'right' }) {
   const k = id + '-' + side;
   return (
     <span className={'table-set ' + side} data-assembly={k}>
       <span className="table-shadow" data-light={k + '-shadow'} />
       <Art name={side === 'right' ? 'table-east' : 'table'} slot={k + '-table'} />
       <span className="bar-light" data-assembly={k + '-lamp'}>
-        {side === 'center' ? (
-          <TableBeam slot={k} />
-        ) : (
-          <span className="bar-cone" data-light={k + '-glow'} />
-        )}
+        <TableBeam slot={k} side={side} />
         <Art name={side === 'right' ? 'lamp-east' : 'lamp'} slot={k + '-lamp-source'} />
       </span>
     </span>

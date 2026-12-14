@@ -309,17 +309,6 @@
   .gallery-scene .table-set > .asset {
     opacity: calc(0.83 + var(--table-light, var(--grain, 1)) * 0.17);
   }
-  .bar-cone:not(.bar-cone--emitter)::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse at 50% 35%, rgb(255 229 186/0.26), transparent 62%);
-    opacity: calc(0.85 - 0.85 * var(--table-light, 1));
-    transition: opacity 0.27s;
-  }
-  :root[data-mouse] :is(.open-photo, .large-photo):hover .bar-cone:not(.bar-cone--emitter)::after {
-    opacity: 1;
-  }
   :root[data-mouse] :is(.open-photo, .large-photo):hover .wide .fill img,
   .open-photo:focus-visible .wide .fill img {
     transform: scale(1.048) translateX(0.78%);

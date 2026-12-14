@@ -719,8 +719,6 @@
 }
 .bar-cone {
   position: absolute;
-  inset: 65% -52% -164%;
-  background: radial-gradient(ellipse at 50% 30%, rgba(255, 230, 191, 0.13), transparent 67%);
   z-index: -1;
 }
 /* The wide photograph has its own dark-room optics. Dim the window
