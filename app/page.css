@@ -166,6 +166,19 @@
   width: 21.9vw;
   margin: 1.81vw 0 0 -0.12vw;
 }
+/* Artistic cloth and facade are feathered as planes; the ball, its shadows,
+   words and interactive controls never belong to these masks. */
+.macro-plate,
+.dusk-edge {
+  position: absolute;
+  inset: 0;
+}
+.book[data-sticky] .macro-plate {
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 88%, transparent);
+}
+.book[data-sticky] .dusk-edge {
+  mask-image: linear-gradient(180deg, transparent, #000 19%, #000 79%, transparent);
+}
 .macro .fill img {
   object-position: 30% 16%;
 }
@@ -710,6 +723,26 @@
   background: radial-gradient(ellipse at 50% 30%, rgba(255, 230, 191, 0.13), transparent 67%);
   z-index: -1;
 }
+/* The wide photograph has its own dark-room optics. Dim the window
+   streak on the back wall only, so the warmer light belongs to this bar. */
+.gallery-scene.wide > .fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 66% 32% at 73% 50%, #0c1217b3, #11181e49 60%, transparent 100%);
+}
+.bar-cone.bar-cone--emitter {
+  /* The 345 px viewBox origin is 84.65% of the 407.57 px lamp height, with
+     320 px of latitude on its left. Both follow the same rotated mount. */
+  inset: 84.65% auto auto -32%;
+  width: 164%;
+  height: auto;
+  background: none;
+  overflow: visible;
+}
+.bar-light:has(> .asset[data-art-error]) .bar-cone--emitter {
+  visibility: hidden;
+}
 .bar-light:before,
 .bar-light:after {
   content: '';
@@ -741,16 +774,20 @@
 .chalk-piece .asset {
   position: relative;
 }
+/* Two fully contained ellipses: tight contact at the cube's bottom point,
+   wider penumbra cast to the right, with zero alpha before the box edge. */
 .chalk-shadow {
   position: absolute;
-  inset: 67% -79% -12% -13%;
-  background: radial-gradient(
-    ellipse at 38% 50%,
-    rgba(0, 0, 0, 0.98),
-    rgba(0, 0, 0, 0.63) 32%,
-    transparent 69%
-  );
-  transform: rotate(8deg);
+  left: -13%;
+  bottom: -7%;
+  width: 144%;
+  height: 34%;
+  transform-origin: 40% 55%;
+  transform: rotate(4deg);
+  background:
+    radial-gradient(ellipse 33% 34% at 40% 47%, #030608d9, #0306088a 46%, transparent 100%),
+    radial-gradient(ellipse 42% 42% at 56% 54%, #0103059c, #01030553 56%, transparent 100%);
+  pointer-events: none;
 }
 .shaft {
   position: absolute;

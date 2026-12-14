@@ -227,7 +227,6 @@ h2:has(.asset[data-art-error]) .sr {
 }
 .sphere .asset::before,
 .shot-stick::before,
-.shaft::before,
 .rack .asset::before {
   content: '';
   position: absolute;
@@ -240,8 +239,7 @@ h2:has(.asset[data-art-error]) .sr {
   border-radius: 50%;
   background: radial-gradient(ellipse at 29% 15%, rgba(255, 255, 255, 0.62), transparent 30%);
 }
-.shot-stick::before,
-.shaft::before {
+.shot-stick::before {
   background: linear-gradient(90deg, transparent 19%, #fffaca 61%, transparent 89%);
   clip-path: polygon(10% 47%, 92% 43%, 93% 54%, 10% 57%);
 }

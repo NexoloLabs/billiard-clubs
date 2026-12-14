@@ -17,7 +17,7 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
   let resting = true, coverX = 0, coverY = 0;
   const render = (now: number) => {
     raf = 0;
-    const mix = 1 - Math.exp(-Math.max(5, Math.min(40, now - (last || now - 16))) / (resting ? 123 : 78));
+    const mix = 1 - Math.exp(-Math.max(5, Math.min(40, now - (last || now - 16))) / (resting ? 195 : 142));
     last = now;
     let active = false;
     for (let i = 0; i < 4; i++) {
@@ -64,7 +64,7 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
     }
     root.dataset.mouse = 'true';
     const h = hero.getBoundingClientRect();
-    if (e.clientY > h.bottom || e.clientY < h.top || document.querySelector('dialog[open]')) {
+    if (e.clientY > h.bottom || e.clientY < h.top || hero.dataset.paused === 'true') {
       if (!resting) leave();
       return;
     }
@@ -79,15 +79,15 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
     const allowance = Math.max(0, h.width - who.offsetLeft - who.offsetWidth * 0.974 - 2);
     target[0] = Math.min(
       allowance,
-      (Math.min(21, who.offsetWidth * 0.04) * strength * dx) / Math.max(40, dist),
+      (Math.min(9.5, who.offsetWidth * 0.02) * strength * dx) / Math.max(40, dist),
     );
-    target[1] = (Math.min(4, who.offsetHeight * 0.006) * strength * dy) / Math.max(70, dist * 1.72);
+    target[1] = (Math.min(1.7, who.offsetHeight * 0.003) * strength * dy) / Math.max(70, dist * 1.72);
     // A lateral move across the table reveals more of the far lamps.
     // The human silhouette responds in the opposite direction. No separate cue.
     coverX = 2.1 / h.width;
     coverY = 2.12 / h.height;
-    target[2] = Math.tanh(((e.clientX - h.left) / h.width - 0.5) * 4.3) * Math.min(24, h.width * 0.019);
-    target[3] = Math.tanh(((e.clientY - h.top) / h.height - 0.5) * 2.2) * Math.min(7, h.height * 0.012);
+    target[2] = Math.tanh(((e.clientX - h.left) / h.width - 0.5) * 3.55) * Math.min(12.5, h.width * 0.0105);
+    target[3] = Math.tanh(((e.clientY - h.top) / h.height - 0.5) * 1.94) * Math.min(3.2, h.height * 0.006);
     play();
   }
   document.addEventListener('pointermove', move, { passive: true, signal });

@@ -14,7 +14,8 @@ const select = (selector: string) => [...document.querySelectorAll<HTMLElement>(
 function practical(hero: HTMLElement, signal: AbortSignal) {
   const lamp = find('.lacquer');
   const src = document.querySelector<HTMLImageElement>('[data-layer=hero-reflection] img')!;
-  const key = document.querySelector<HTMLButtonElement>('.light-toggle')!;
+  const key = document.querySelector<HTMLButtonElement>('#ambient-pause')!;
+  const jump = find('.ambient-link');
   let showing = true;
   function play() {
     const stop =
@@ -38,7 +39,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       lamp.style.setProperty('--aim', getComputedStyle(src).objectPosition);
     }
     lamp.toggleAttribute('data-ready', ok);
-    key.hidden = !ok;
+    key.hidden = jump.hidden = !ok;
     play();
   }
   const io = new IntersectionObserver(
@@ -78,7 +79,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       io.disconnect();
       check.disconnect();
       ready.disconnect();
-      key.hidden = true;
+      key.hidden = jump.hidden = true;
       delete lamp.dataset.ready;
       delete lamp.dataset.paused;
       delete hero.dataset.camera;

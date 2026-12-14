@@ -332,7 +332,12 @@ function Footer({ items }: { items: Link[] }) {
         Наверх
         <Icon name="up" />
       </a>
-      <p className="note">{site.footer}</p>
+      <p className="note">
+        {site.footer}{' '}
+        <button id="ambient-pause" className="ambient-pause" type="button" aria-pressed="false" hidden>
+          Пауза движения
+        </button>
+      </p>
     </footer>
   );
 }
@@ -343,6 +348,9 @@ export default function Page() {
       <a href="#hero-title" className="skip">
         К содержанию
       </a>
+      <a href="#ambient-pause" className="skip ambient-link" hidden>
+        Управление движением
+      </a>
       <Header items={menu} />
       <main>
         <section id="hero" aria-labelledby="hero-title">
@@ -352,18 +360,6 @@ export default function Page() {
               <span key={text}>{text}</span>
             ))}
           </div>
-          <button
-            type="button"
-            className="light-toggle"
-            hidden
-            aria-pressed="false"
-            aria-label="Пауза движения и света в зале"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path className="stop" d="M8 5v14m8-14v14" fill="none" stroke="currentColor" strokeWidth="3" />
-              <path className="play" d="M7 4v16l12-8z" fill="currentColor" />
-            </svg>
-          </button>
           <div className="offer">
             <p className="tag">{site.top}</p>
             <h1 id="hero-title" tabIndex={-1}>

@@ -57,7 +57,7 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
   }
   function restore() {
     const node = shortcut(location.hash);
-    if (!node || jump || node.closest('dialog')) return;
+    if (!node || node.hidden || jump || node.closest('dialog')) return;
     move(node, location.hash, false);
   }
   function historyMoved() {
@@ -71,13 +71,13 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
     if (!link || link.hasAttribute('download') || link.target) return;
     const hash = link.hash;
     const node = shortcut(hash);
-    if (!node) return;
+    if (!node || node.hidden) return;
     e.preventDefault();
     cancel();
     task = requestAnimationFrame(() => {
       if (signal.aborted) return;
       if (location.hash !== hash) history.pushState(history.state, '', hash);
-      move(node, hash, true);
+      move(node, hash, !link.matches('.ambient-link'));
     });
   }
   document.addEventListener('click', onClick, { capture: true, signal });
