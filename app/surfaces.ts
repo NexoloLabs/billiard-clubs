@@ -14,7 +14,7 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
     current = [0, 0, 0, 0];
   let raf = 0,
     last = 0;
-  let resting = true;
+  let resting = true, coverX = 0, coverY = 0;
   const render = (now: number) => {
     raf = 0;
     const mix = 1 - Math.exp(-Math.max(5, Math.min(40, now - (last || now - 16))) / (resting ? 123 : 78));
@@ -29,8 +29,8 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
     who.style.translate = px(x) + ' ' + px(y);
     back.style.translate = px(pan * 0.26) + ' ' + px(tilt * 0.3);
     rail.style.translate = px(pan) + ' ' + px(tilt);
-    // Tiny optical overscan is proportional to travel, zero in the approved still.
-    const bleed = (Math.abs(pan) + Math.abs(tilt)) * 0.0029;
+    // Measured cover for both axes, including wide and short windows.
+    const bleed = Math.max(Math.abs(pan) * coverX, Math.abs(tilt) * coverY);
     back.style.scale = String(1 + bleed * 0.37);
     rail.style.scale = String(1 + bleed);
     if (active) raf = requestAnimationFrame(render);
@@ -73,17 +73,21 @@ export function aim(hero: HTMLElement, signal: AbortSignal) {
     const dx = cx - e.clientX,
       dy = cy - e.clientY;
     const dist = Math.hypot(dx, dy * 0.58);
-    const reach = who.offsetWidth * 0.8;
+    const reach = Math.max(who.offsetWidth * 1.24, h.width * 0.47);
     const strength = rise(1 - dist / reach) * rise((dist - 8) / 42);
     resting = false;
     const allowance = Math.max(0, h.width - who.offsetLeft - who.offsetWidth * 0.974 - 2);
     target[0] = Math.min(
       allowance,
-      (Math.min(12, who.offsetWidth * 0.022) * strength * dx) / Math.max(40, dist),
+      (Math.min(21, who.offsetWidth * 0.04) * strength * dx) / Math.max(40, dist),
     );
-    target[1] = (Math.min(3, who.offsetHeight * 0.005) * strength * dy) / Math.max(70, dist * 1.72);
-    target[2] = (0.5 - (e.clientX - h.left) / h.width) * Math.min(17, h.width * 0.013);
-    target[3] = (0.5 - (e.clientY - h.top) / h.height) * Math.min(7, h.height * 0.009);
+    target[1] = (Math.min(4, who.offsetHeight * 0.006) * strength * dy) / Math.max(70, dist * 1.72);
+    // A lateral move across the table reveals more of the far lamps.
+    // The human silhouette responds in the opposite direction. No separate cue.
+    coverX = 2.1 / h.width;
+    coverY = 2.12 / h.height;
+    target[2] = Math.tanh(((e.clientX - h.left) / h.width - 0.5) * 4.3) * Math.min(24, h.width * 0.019);
+    target[3] = Math.tanh(((e.clientY - h.top) / h.height - 0.5) * 2.2) * Math.min(7, h.height * 0.012);
     play();
   }
   document.addEventListener('pointermove', move, { passive: true, signal });
@@ -140,31 +144,34 @@ export function localScenes(signal: AbortSignal, wide: boolean) {
       });
     });
   }
-  attach('.game-scene .sphere', 0.9, 0.48, true, (base) => {
+  attach('.game-scene .sphere', 0.94, 0.54, true, (base) => {
     const resin = base.querySelector<HTMLElement>('.asset')!;
     return (t) => {
       set(resin, '--sheen', String(Math.sin(t * Math.PI) * 0.74));
-      set(base, 'translate', px((1 - t) * -9) + ' 0');
+      set(base, 'translate', px((1 - t) * (wide ? 30 : 21)) + ' 0');
     };
   });
-  attach('.story-frame .portrait', 0.84, 0.49, true, (base) => (t) => {
-    set(base, 'clip-path', 'inset(0 ' + ((1 - t) * 19).toFixed(2) + '% 0 0)');
+  attach('.story-frame .portrait', 0.91, 0.55, true, (base) => {
+    const person = base.querySelector<HTMLElement>('.profile-cut')!;
+    return (t) => set(person, 'scale', String(1 + (1 - t) * 0.091));
   });
   attach('.action-art', 0.87, 0.39, true, (base) => {
     const line = base.querySelector<HTMLElement>('.shot-stick')!;
     const room = base.querySelector<HTMLElement>('[data-layer=shot-room]')!;
     return (t) => {
       set(line, '--sheen', String(Math.sin(t * Math.PI)));
-      set(room, 'scale', String(1 + 0.024 * (1 - t)));
-      set(room, 'translate', px((1 - t) * -3) + ' 0');
+      set(room, 'scale', String(1 + 0.106 * (1 - t)));
+      set(room, 'translate', px((1 - t) * -11) + ' 0');
     };
   });
   attach('.dusk-art', 0.91, 0.37, true, (base) => {
     const pane = base.querySelector<HTMLElement>('.accent-glint')!;
     const trees = [...base.querySelectorAll<HTMLElement>('.left-elm,.right-elm')];
+    const sky = base.querySelector<HTMLElement>('.dusk-sky')!;
     return (t) => {
       set(pane, 'opacity', String(0.42 + 0.53 * Math.sin(Math.PI * t)));
-      trees.forEach((v, i) => set(v, 'translate', px((1 - t) * (i ? 5 : -7)) + ' 0'));
+      set(sky, 'scale', String(1 + 0.083 * (1 - t)));
+      trees.forEach((v, i) => set(v, 'translate', px((1 - t) * (i ? 12 : -16)) + ' 0'));
     };
   });
   const registerGallery = () => {
@@ -175,8 +182,8 @@ export function localScenes(signal: AbortSignal, wide: boolean) {
       const lead = !base.classList.contains('right');
       return (t) => {
         if (lead) {
-          set(room, 'scale', String(1 + (1 - t) * (wide ? 0.036 : 0.021)));
-          set(room, 'translate', px(side * (1 - t) * (wide ? 7 : 2)) + ' 0');
+          set(room, 'scale', String(1 + (1 - t) * (wide ? 0.084 : 0.063)));
+          set(room, 'translate', px(side * (1 - t) * (wide ? 13 : 6)) + ' 0');
         }
         set(cone, 'opacity', String(0.53 + 0.47 * rise((t - (lead ? 0 : 0.18)) / 0.78)));
       };
@@ -184,19 +191,20 @@ export function localScenes(signal: AbortSignal, wide: boolean) {
     attach('.photo-grid .chalk-piece', 0.88, 0.5, false, (base) => {
       const shaft = base.parentElement!.querySelector<HTMLElement>('.shaft')!;
       return (t) => {
-        set(base, 'clip-path', 'inset(0 0 0 ' + ((1 - t) * 42).toFixed(2) + '%)');
+        set(shaft, 'translate', px((1 - t) * (wide ? 54 : 32)) + ' ' + px((1 - t) * (wide ? -11 : -7)));
         set(shaft, '--sheen', String(Math.sin(t * Math.PI)));
       };
     });
   };
   registerGallery();
-  attach('.rack-art .rack', 0.82, 0.46, false, (base) => {
+  attach('.rack-art .rack', 0.91, 0.58, false, (base) => {
     const frame = base.querySelector<HTMLElement>('.asset')!;
     const felt = base.closest('.rack-art')!.querySelector<HTMLElement>('.fill')!;
     return (t) => {
       set(frame, '--rim', String(Math.sin(Math.PI * t) * 0.78));
       set(frame, '--pass', (t * 148 - 24).toFixed(2) + '%');
-      set(felt, 'scale', String(1 + 0.015 * (1 - t)));
+      set(felt, 'scale', String(1 + 0.05 * (1 - t)));
+      set(base, 'rotate', ((1 - t) * 7.5).toFixed(2) + 'deg');
     };
   });
   const clear = (inside: boolean) => {

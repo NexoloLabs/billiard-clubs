@@ -119,24 +119,14 @@ export function bindControls(signal: AbortSignal, getReel: () => Reel | undefine
       activeImage !== node
     )
       return;
-    const line =
-      node.closest('figure')?.querySelector('figcaption') ??
-      node.closest('.example')?.querySelector('.stats > p') ??
-      node.closest('.large-photo')?.querySelector('p');
-    if (line)
-      run(
-        line,
-        [
-          { translate: '5px 0', opacity: 0.76 },
-          { translate: '0 0', opacity: 1 },
-        ],
-        { duration: 255, easing: 'cubic-bezier(.16,.76,.26,1)' },
-      );
+    // Only the photograph responds. Its caption is already the selected
+    // record; never animate it independently from the displayed meaning.
+    for (const old of live) old.cancel();
     run(
       node,
       [
-        { clipPath: 'inset(0 9% 0 0)', opacity: 0.73 },
-        { clipPath: 'inset(0)', opacity: 1 },
+        { opacity: 0.68, filter: 'brightness(.86)' },
+        { opacity: 1, filter: 'none' },
       ],
       {
         duration: matchMedia('(max-width:700px)').matches ? 155 : 235,

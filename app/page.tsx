@@ -189,7 +189,9 @@ function Events({ items }: { items: Match[] }) {
   );
   return (
     <section id="tournaments" className="breathing meet" aria-labelledby="event-title">
-      <Rack />
+      <div className="rack-stage" aria-hidden="true">
+        <Rack />
+      </div>
       <div className="bounds">
         <div className="intro">
           <p className="tag">Турниры</p>
@@ -355,7 +357,7 @@ export default function Page() {
             className="light-toggle"
             hidden
             aria-pressed="false"
-            aria-label="Пауза света на столе"
+            aria-label="Пауза движения и света в зале"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path className="stop" d="M8 5v14m8-14v14" fill="none" stroke="currentColor" strokeWidth="3" />

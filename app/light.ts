@@ -22,7 +22,9 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       document.hidden ||
       key.getAttribute('aria-pressed') === 'true' ||
       document.querySelector('dialog[open],:is(input,textarea,select):focus') !== null;
-    lamp.dataset.paused = String(stop);
+    const paused = String(stop);
+    if (lamp.dataset.paused !== paused) lamp.dataset.paused = paused;
+    hero.dataset.paused = paused;
   }
   function focus() {
     const ok =
@@ -30,6 +32,7 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       src.complete &&
       !!src.naturalWidth &&
       CSS.supports('mask-image', 'linear-gradient(black,transparent)');
+    hero.toggleAttribute('data-camera', ok);
     if (ok) {
       lamp.style.setProperty('--plate', 'url("' + src.currentSrc + '")');
       lamp.style.setProperty('--aim', getComputedStyle(src).objectPosition);
@@ -78,6 +81,8 @@ function practical(hero: HTMLElement, signal: AbortSignal) {
       key.hidden = true;
       delete lamp.dataset.ready;
       delete lamp.dataset.paused;
+      delete hero.dataset.camera;
+      delete hero.dataset.paused;
       lamp.style.removeProperty('--plate');
       lamp.style.removeProperty('--aim');
     },
@@ -141,38 +146,15 @@ function finishes(signal: AbortSignal) {
   signal.addEventListener('abort', release, { once: true });
 }
 
-type Stroke =
-  | 'tag'
-  | 'sign'
-  | 'read'
-  | 'note'
-  | 'label'
-  | 'rule'
-  | 'emblem'
-  | 'price'
-  | 'ask'
-  | 'picture'
-  | 'number'
-  | 'arrow'
-  | 'glass'
-  | 'panel'
-  | 'turn'
-  | 'ground'
-  | 'band'
-  | 'lift'
-  | 'word'
-  | 'brick'
-  | 'wood'
-  | 'field';
+type Stroke = 'rule' | 'emblem' | 'ask' | 'picture' | 'arrow' | 'panel' | 'turn' | 'ground'
+  | 'band' | 'brick' | 'wood' | 'field';
 type Part = {
   node: HTMLElement;
-  base: HTMLElement;
   stroke: Stroke;
   direction: number;
   delay: number;
   top: number;
   size: number;
-  index: number;
 };
 
 /** One local playhead per physical reading unit, never an observer firing a timed reveal.
@@ -222,32 +204,24 @@ export function direct(signal: AbortSignal, wide: boolean) {
     staged = book.hasAttribute('data-sticky');
     for (const el of writes.keys()) if (!el.isConnected || el.closest('.book')) clean(el);
     score.clear();
-    const out = meet.querySelector<HTMLElement>('.bounds')!;
-    const bottom = meet.offsetHeight - out.offsetTop - out.offsetHeight;
+    // Only the felt and rack stay put. Reading, focus and CTA remain in
+    // natural document flow, above the incoming reviews at all times.
+    const rack = find('.rack');
+    const stage = meet.offsetHeight;
+    const tail = Math.max(0, stage - rack.offsetTop - rack.offsetHeight);
     depth =
-      wide &&
-      desktop() &&
-      innerHeight > 660 &&
-      meet.offsetHeight + 55 < innerHeight &&
+      wide && desktop() && innerHeight > 660 &&
+      stage + 55 < innerHeight &&
       voices.offsetHeight + 30 < innerHeight &&
       !meet.querySelector('details[open]') &&
       !voices.querySelector('details[open]') &&
       meet.dataset.media === 'decoded_or_ready'
-        ? Math.floor(Math.max(0, Math.min(bottom - 10, voices.offsetHeight * 0.24, innerHeight * 0.085)))
+        ? Math.floor(Math.min(tail + rack.offsetHeight * 0.55, stage * 0.65, innerHeight * 0.42))
         : 0;
-    // The overlap is *only* the measured unoccupied felt below the note.
-    // The negative margin cancels the in-flow tail and adds no travel.
+    put(cover, '--rack-height', stage + 'px');
     for (const base of sections) score.set(base, []);
-    const ref = (el: HTMLElement, base: HTMLElement) => {
-      let y = 0;
-      for (
-        let piece: HTMLElement | null = el;
-        piece && piece !== base;
-        piece = piece.offsetParent as HTMLElement | null
-      )
-        y += piece.offsetTop;
-      return y;
-    };
+    const ref = (el: HTMLElement, base: HTMLElement) =>
+      el.getBoundingClientRect().top - base.getBoundingClientRect().top;
     function compose(selector: string, stroke: Stroke, direction = 1, delay = 0, alternate = false) {
       const ids = new Map<HTMLElement, number>();
       for (const node of select(selector)) {
@@ -269,34 +243,16 @@ export function direct(signal: AbortSignal, wide: boolean) {
           .get(base)!
           .push({
             node,
-            base,
             stroke,
             direction: dir,
             delay: delay + (i % 3) * 0.016,
             top: ref(node, base),
             size: node.offsetHeight,
-            index: i,
           });
       }
     }
-    compose('main section:not(#hero) .tag', 'tag', -1);
-    compose('#games h2,#group-example h2,#when h2,#venue h2,#reviews h2,#how-to h2', 'sign', -1, 0.015);
-    compose('#rates h2,#tournaments h2,#faq h2,#contacts h2', 'sign', 1, 0.035);
-    compose('.game-title,.stats h3,.place h3,.rate h3,.q summary span', 'label', -1, 0.016);
-    compose(
-      '.game-desc,.group-intro p:not(.tag),.when-action p,.rate-list>p:not(.note),.q>p,.place p,.place address span',
-      'read',
-      1,
-      0.03,
-    );
-    compose('.stats dl>div', 'number', 1, 0.028);
-    compose('.stats>p,.photo-grid figcaption', 'read', -1, 0.05);
-    compose('main .note,footer .note,.quotes small', 'note', 1, 0.044);
+    // The visual score belongs to the objects, not to the lines of copy.
     compose('.rate,.q', 'rule', 1, 0, true);
-    compose('.rate>p', 'price', 1, 0.033);
-    compose('.event h3', 'label', 1, 0.015, true);
-    compose('.event p', 'read', -1, 0.03, true);
-    compose('.quotes p', 'word', -1, 0, true);
     compose('.steps li', 'turn', 1, 0.015);
     compose(
       '.place .ask,.steps .ask,.event .ask,.rate .ask,.photo-controls .text-action,.story-actions button,.when .ask,.extra>summary,.stepper,#club-footer nav a,.to-top',
@@ -307,7 +263,6 @@ export function direct(signal: AbortSignal, wide: boolean) {
     compose('.photo-grid .gallery-scene', 'picture', 1, 0.005, true);
     compose('.macro .fill:first-child,.shot-felt,.dusk-sky,.rack-rail', 'ground', 1);
     compose('[data-layer=games-cushion],.shot-rail,.action-tick,.wall-word', 'band', 1, 0.018);
-    compose('.bent,.bronze', 'lift', 1, 0.021);
     compose('.street [data-layer=dusk-path],.street [data-layer=dusk-door]', 'brick', 1, 0.025);
     compose('.format-list>[data-id],.example', 'panel', 1);
     compose('.game-choice,.q>summary', 'arrow', 1, 0.012);
@@ -318,7 +273,6 @@ export function direct(signal: AbortSignal, wide: boolean) {
       0.015,
       true,
     );
-    compose('.magnify', 'glass', 1, 0.075);
     compose('footer .brand', 'emblem', -1, 0.014);
     compose('footer, #faq,#contacts,#how-to,#reviews,#venue,#rates,#tournaments', 'field', 1);
     put(cover, '--cover', depth + 'px');
@@ -349,9 +303,9 @@ export function direct(signal: AbortSignal, wide: boolean) {
     const exit = smooth((h * 0.85 - last.bottom) / (h * 0.61));
     const takeover = depth > 8 ? smooth(-left.top / depth) : smooth((h * 0.8 - front.top) / (h * 0.69));
     put(air, '--depart', f(pass));
-    // Keep the offer steady during the initial decision, then let its
-    // lettering yield to the real edge of the table as it leaves the frame.
-    put(hero, '--handoff', f(smooth(-span.top / Math.max(100, span.height * 0.67))));
+    // Only the camera yields to the real edge of the departing table.
+    const camera = smooth((-span.top - span.height * 0.055) / Math.max(100, span.height * 0.75));
+    put(hero, '--handoff', f(camera));
     put(header, '--departure', f(smooth(-span.top / Math.min(110, h * 0.16))));
     put(games, '--roll', f(seam * Math.sin(Math.PI * smooth((h * 0.99 - near.top) / (h * 0.66)))));
     put(when, '--depart', f(dusk * Math.sin(Math.PI * exit)));
@@ -368,13 +322,13 @@ export function direct(signal: AbortSignal, wide: boolean) {
     for (const { rect, list, base } of views) {
       if (rect.top > h + 110 || rect.bottom < -110) continue;
       const reading = active && active === base;
-      for (const { node, stroke, direction: dir, delay, top, size, index } of list) {
+      for (const { node, stroke, direction: dir, delay, top, size } of list) {
         const y = rect.top + top;
         // A lamp rises above its support. Initialize the entire optical group
         // while any part of the parent is visible, in either scroll direction.
         if (
           (y > h + 85 || y + size < -85) &&
-          !['wood', 'ground', 'lift', 'brick', 'band', 'picture'].includes(stroke)
+          !['wood', 'ground', 'brick', 'band', 'picture'].includes(stroke)
         )
           continue;
         // A short lower margin means the footer must finish by the true bottom.
@@ -383,64 +337,18 @@ export function direct(signal: AbortSignal, wide: boolean) {
         const span = Math.min(h * (0.206 + delay), Math.max(1, available + remaining - 12));
         const locked = reading || (active && node.contains(active));
         const inside = locked || remaining < 1 ? 1 : smooth(available / span);
-        const away = locked ? 0 : smooth((h * 0.117 - y - Math.min(size * 0.43, h * 0.21)) / (h * 0.149));
+        // A visible rail may hand off late. No reverse disappearance of copy.
+        const away = locked ? 0 : smooth((-y - size * 0.68) / Math.max(size * 0.29, 1));
         const start = 1 - inside;
         const open = inside * (1 - away);
-        const lean = dir * (start - 0.68 * away) * (wide ? 1 : 0.64);
-        const x = node.matches('.game-title,.game-desc,.game-title-box .tag') ? -Math.abs(lean) : lean;
         const amount = 1 - open;
-        const dx = (n: number, v = 0) => put(node, 'translate', n || v ? f(n) + 'px ' + f(v) + 'px' : 'none');
-        const fade = (a: number) => put(node, 'opacity', f(1 - amount * a));
         const value = (name: string, v: number) => put(node, name, f(v));
         switch (stroke) {
-          case 'sign': // alternate the edge of the title; never mask live controls
-            dx(x * 20);
-            fade(0.23);
-            put(
-              node,
-              'mask-image',
-              amount > 0
-                ? 'linear-gradient(' +
-                    (dir > 0 ? 'to right' : 'to left') +
-                    ',rgba(0,0,0,' +
-                    f(1 - 0.84 * amount) +
-                    '),black ' +
-                    f(35 * amount) +
-                    '%)'
-                : 'none',
-            );
+          case 'turn': {
+            const run = wide ? smooth((h * 0.9 - y - delay * 3 * h) / (h * 0.21)) : inside;
+            value('--carry', locked ? 1 : run);
             break;
-          case 'tag':
-            dx(x * 15);
-            fade(0.16);
-            break;
-          case 'label':
-            dx(x * 10);
-            fade(0.18);
-            break;
-          case 'price':
-            dx(x * 14);
-            fade(0.12);
-            break;
-          case 'read':
-            dx(x * 8, -(wide ? 5 : 3) * away);
-            fade(0.16);
-            break;
-          case 'note':
-            dx(0, (wide ? 6 : 4) * (start - away));
-            break;
-          case 'word':
-            dx(x * 19);
-            fade(0.19);
-            put(node, 'scale', open === 1 ? 'none' : f(0.976 + 0.024 * open));
-            break;
-          case 'number':
-            dx(0, (index % 2 ? -1 : 1) * 6 * (start - away));
-            break;
-          case 'turn':
-            dx((wide ? 11 : 7) * x);
-            value('--carry', open);
-            break;
+          }
           case 'panel':
             value('--felt-line', open);
             break;
@@ -449,13 +357,11 @@ export function direct(signal: AbortSignal, wide: boolean) {
             break;
           case 'ask':
             value('--button', open);
-            fade(0.14);
             break;
           case 'rule':
-            value('--rule', 0.16 + 0.84 * open);
+            value('--rule', open);
             break;
           case 'emblem':
-            dx(x * 13);
             value('--button', open);
             break;
           case 'picture':
@@ -474,9 +380,6 @@ export function direct(signal: AbortSignal, wide: boolean) {
             );
             value('--frame', open);
             break;
-          case 'glass':
-            dx(x * 9);
-            break;
           case 'ground':
             put(node, 'scale', open === 1 ? 'none' : f(1 + 0.036 * amount));
             break;
@@ -486,22 +389,13 @@ export function direct(signal: AbortSignal, wide: boolean) {
           case 'brick':
             put(node, 'filter', open === 1 ? 'none' : 'brightness(' + f(1 - 0.16 * amount) + ')');
             break;
-          case 'lift':
-            put(
-              node,
-              'clip-path',
-              amount > 0
-                ? 'polygon(0 0,100% 0,100% ' + f(100 - 21 * start) + '%,0 ' + f(100 - 14 * away) + '%)'
-                : 'none',
-            );
-            break;
           case 'wood':
             value('--table-light', open);
             break;
           case 'field': {
             const edge = smooth((h * 0.97 - y) / (h * 0.51)) * (1 - smooth((h * 0.48 - y) / (h * 0.39)));
             const bridge =
-              smooth((h * 0.79 - y - size) / (h * 0.42)) * (1 - smooth((h * 0.34 - y - size) / (h * 0.32)));
+              smooth((h * 0.37 - y - size) / (h * 0.22)) * (1 - smooth((h * 0.15 - y - size) / (h * 0.14)));
             value('--opening', edge);
             value('--outgoing', bridge);
             break;

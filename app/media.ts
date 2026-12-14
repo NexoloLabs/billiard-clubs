@@ -4,11 +4,14 @@ const running = new WeakMap<HTMLImageElement, { url: string; done: Promise<boole
 const source = (image: HTMLImageElement) => image.currentSrc || image.src;
 const statuses = new WeakMap<Element, number>();
 export const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const desktop = () =>
+// A touchscreen is optional on a fine-pointer laptop. A tablet reporting a
+// desktop UA (iPadOS) is still a touch-first device, even with a trackpad.
+export const precise = () =>
   !reduced() &&
-  navigator.maxTouchPoints === 0 &&
   !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) &&
-  matchMedia('(min-width:1051px) and (hover:hover) and (pointer:fine)').matches;
+  !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) &&
+  matchMedia('(hover:hover) and (pointer:fine)').matches;
+export const desktop = () => precise() && matchMedia('(min-width:1051px)').matches;
 
 export function limit<T>(item: Promise<T>, ms: number) {
   let timer: ReturnType<typeof setTimeout>;

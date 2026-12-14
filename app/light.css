@@ -1,4 +1,5 @@
 /* The assembled, non-moving website is the default even before hydration. */
+.rack-stage,
 .takeover {
   display: contents;
 }
@@ -11,22 +12,25 @@
   display: none;
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* No blank spacer. Only the free felt below the last visible line can be covered. */
+  /* The stage is only decoration. Its extra reach is absolute; it adds
+     no scroll space, and cannot catch focus or cover a word or control. */
   .takeover[data-over] {
     display: block;
     position: relative;
     isolation: isolate;
-    margin-bottom: calc(0px - var(--cover));
   }
-  .takeover[data-over]::after {
-    content: '';
+  .takeover[data-over] .rack-stage {
     display: block;
-    height: var(--cover);
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--cover));
+    z-index: -1;
     pointer-events: none;
   }
-  .takeover[data-over]:not(:has(button:focus, summary:focus, details[open])) > .meet {
+  .takeover[data-over] .rack-art {
     position: sticky;
-    top: 0;
+    inset: 0 auto auto 0;
+    height: var(--rack-height);
+    background-color: #0b0e10;
   }
   .takeover + .voices {
     background: var(--page);
@@ -120,28 +124,41 @@
   :root[data-profile='flow'] .lacquer[data-ready][data-paused='true']::before {
     animation-play-state: paused;
   }
-  .hero-label {
-    opacity: calc(1 - 0.35 * var(--handoff, 0));
+  /* Three registrations, three channels. Idle uses transform on the
+     photographic planes, pointer uses translate/scale on their mounts,
+     and the passing table is cropped inside the shared scroll camera. */
+  #hero[data-camera] [data-layer=hero-clean] img {
+    transform-origin: 50% 50%;
+    animation: far-room 10.8s cubic-bezier(.44,0,.4,1) infinite;
+  }
+  #hero[data-camera] .pane {
+    transform-origin: 50% 63%;
+    animation: approach-table 10.8s cubic-bezier(.44,0,.4,1) infinite;
+  }
+  #hero[data-camera] .hero-player picture {
+    transform-origin: 53% 6%;
+    animation: near-player 10.8s cubic-bezier(.44,0,.4,1) infinite;
+  }
+  #hero[data-camera][data-paused=true] :is([data-layer=hero-clean] img, .pane, .hero-player picture) {
+    animation-play-state: paused;
+  }
+  #hero[data-camera] .glass-room {
+    transform: translateY(calc(2.7% * var(--handoff, 0))) scale(calc(1 + .058 * var(--handoff, 0)));
+  }
+  #hero[data-camera] .pane .asset[data-layer=hero-partition] {
+    transform-origin: 48% 47%;
+    transform: scale(calc(1 + .08 * var(--handoff, 0)));
+  }
+  #hero[data-camera] .pane :is(.accent-glint,.lacquer) {
+    transform-origin: 48% 47%;
+    transform: scale(calc(1 + .08 * var(--handoff, 0)));
   }
   .hero-label:before {
     transform: scaleX(calc(1 - 0.84 * var(--handoff, 0)));
     transform-origin: right;
   }
-  .offer h1:not(:focus) .asset {
-    translate: calc(-12px * var(--handoff, 0)) 0;
-  }
-  .offer-copy {
-    translate: calc(6px * var(--handoff, 0)) 0;
-  }
-  #hero .offer > .tag,
-  #club-header .top-nav {
-    opacity: calc(1 - 0.24 * var(--departure, var(--handoff, 0)));
-  }
-  #club-header .brand .asset {
-    translate: calc(-6px * var(--departure, 0)) 0;
-  }
-  #hero .offer .note {
-    translate: 0 calc(-5px * var(--handoff, 0));
+  #club-header .brand .icon {
+    rotate: calc(-12deg * var(--departure, 0));
   }
   .macro .sphere .asset::after {
     content: '';
@@ -196,6 +213,71 @@
   }
   .portrait[data-polished] .fill img {
     transform: translateX(1.7%) scale(1.07);
+  }
+  .street .dusk-sky img,
+  .street :is(.left-elm,.right-elm) img,
+  .action-art [data-layer=shot-room] img,
+  .rack-shadows,
+  .macro .sphere .asset,
+  .gallery-scene .shaft picture,
+  .gallery-scene .bar-light .asset,
+  .game-symbol {
+    transition: transform .43s cubic-bezier(.19,.62,.22,1), filter .21s ease-out;
+  }
+  .macro .sphere .asset {
+    transform-origin: 50% 98%;
+  }
+  .macro .sphere[data-polished] .asset {
+    transform: scale(1.047);
+    filter: brightness(1.12);
+  }
+  .action-art[data-polished] [data-layer=shot-room] img {
+    transform: scale(1.087) translateX(-1.7%);
+  }
+  .street[data-polished] .dusk-sky img {
+    transform: scale(1.065);
+  }
+  .street[data-polished] .left-elm img {
+    transform: translateX(-3%);
+  }
+  .street[data-polished] .right-elm img {
+    transform: translateX(4%);
+  }
+  .rack[data-polished] .rack-shadows {
+    transform: rotate(-3.2deg);
+  }
+  :root[data-mouse] .game-choice:hover .game-symbol, .game-choice:focus-visible .game-symbol {
+    transform: rotate(-8deg) scale(1.1);
+  }
+  :root[data-mouse] :is(.open-photo,.large-photo):hover .still .shaft picture,
+  .open-photo:focus-visible .still .shaft picture {
+    transform: translateX(-4.3%);
+  }
+  :root[data-mouse] :is(.open-photo,.large-photo):hover .aisle .bar-light .asset,
+  .open-photo:focus-visible .aisle .bar-light .asset {
+    filter: brightness(1.42);
+  }
+  .action-art .action-tick {
+    /* The graphic marker is a luminous stretch of the actual rail. */
+    right: 4.7%;
+    bottom: calc(var(--frame) * .073 - 1%);
+    height: 2px;
+    width: 10.4%;
+    transform-origin: right;
+    transform: scaleX(calc(.22 + .78 * var(--grain,1)));
+  }
+  @media (min-width:881px) and (max-width:1050px) {
+    .action-art .action-tick { bottom: calc(var(--frame) * .073 + 1%); }
+  }
+  @media (min-width:701px) and (max-width:880px) {
+    .action-art .action-tick { bottom: calc(var(--frame) * .073 - 4%); }
+  }
+  @media (max-width:700px) {
+    .action-art .action-tick { bottom: calc(var(--frame) * .073 - 2%); }
+  }
+  .action-art[data-polished] .action-tick {
+    transform: scaleX(1.48);
+    transition: transform .25s ease-out;
   }
   .street .accent-glint img {
     transition: filter 0.25s;
@@ -255,10 +337,16 @@
   :root[data-mouse] :is(.open-photo, .large-photo):hover .bar-cone::after {
     opacity: 1;
   }
-  :root[data-mouse] :is(.open-photo, .large-photo):hover .gallery-scene .fill img {
+  :root[data-mouse] :is(.open-photo, .large-photo):hover .wide .fill img,
+  .open-photo:focus-visible .wide .fill img {
     transform: scale(1.048) translateX(0.78%);
   }
-  :root[data-mouse] :is(.open-photo, .large-photo):hover .table-set > .asset img {
+  :root[data-mouse] :is(.open-photo, .large-photo):hover .aisle .fill img,
+  .open-photo:focus-visible .aisle .fill img {
+    transform: scale(1.085) translateX(-3%);
+  }
+  :root[data-mouse] :is(.open-photo, .large-photo):hover .wide .table-set > .asset img,
+  .open-photo:focus-visible .wide .table-set > .asset img {
     transform: scale(1.016);
     transform-origin: 50% 83%;
   }
@@ -287,12 +375,22 @@
   .example {
     border-color: rgb(217 222 230 / calc(0.08 + 0.12 * var(--felt-line, 1)));
   }
-  .game-symbol,
-  .q summary .icon {
+  .game-symbol {
     translate: 0 calc(7px - 7px * var(--rise, 1));
   }
+  .q summary .icon {
+    rotate: calc(-75deg + 75deg * var(--rise,1));
+  }
+  .q[open] summary .icon {
+    rotate: none;
+  }
+  .q summary:is(:focus-visible,:active) .icon,
+  :root[data-mouse] .q summary:hover .icon {
+    scale: 1.17;
+  }
   .steps li .icon {
-    translate: calc(-12px + 12px * var(--carry, 1)) 0;
+    stroke-dasharray: 38;
+    stroke-dashoffset: calc(33 - 33 * var(--carry, 1));
     opacity: calc(0.47 + 0.53 * var(--carry, 1));
   }
   .steps li:before {
@@ -347,7 +445,7 @@
     bottom: auto;
   }
   .rate::after,
-  .q::after {
+  .q:nth-child(odd)::after {
     transform-origin: right;
   }
   .rate:last-of-type::after,
@@ -363,14 +461,14 @@
     background: color-mix(in srgb, var(--accent) calc(45% * var(--opening, 0)), var(--line));
   }
   .voices::before {
-    opacity: var(--opening, 0);
+    opacity: max(var(--opening, 0), var(--wipe, 0));
     transform-origin: right;
-    transform: scaleX(calc(0.22 + 0.78 * var(--wipe, 1)));
+    transform: scaleX(var(--wipe, 1));
   }
   .contacts::before,
   #club-footer::before,
   .steps::after {
-    transform: scaleX(calc(0.16 + 0.84 * var(--opening, 0)));
+    transform: scaleX(var(--opening, 1));
   }
   .steps::after {
     opacity: var(--outgoing, 0);
@@ -388,9 +486,27 @@
   #club-footer .brand .icon {
     transform: rotate(calc(-9deg + 9deg * var(--button, 1)));
   }
+  .contacts .place .ask .arrow-circle .icon {
+    transform: rotate(calc(24deg * (1 - var(--button, 1))));
+  }
   .contacts .place .ask .arrow-circle {
     box-shadow: 0 0 0 1px rgb(220 246 139 / calc(0.43 * var(--outgoing, 0)));
   }
+}
+@keyframes far-room {
+  0%, 100% { transform: none; }
+  46% { transform: translate3d(1.97%, .65%, 0) scale(1.054); }
+  77% { transform: translate3d(-.47%, .18%, 0) scale(1.022); }
+}
+@keyframes approach-table {
+  0%, 100% { transform: none; }
+  50% { transform: translate3d(-1.72%, -.6%, 0) scale(1.063); }
+  76% { transform: translate3d(.66%, .25%, 0) scale(1.027); }
+}
+@keyframes near-player {
+  0%, 100% { transform: none; }
+  52% { transform: translate3d(-1.98%, 0, 0) scale(1.019); }
+  80% { transform: translate3d(-.27%, 0, 0) scale(1.004); }
 }
 @keyframes baize {
   0%,

@@ -103,9 +103,9 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
     const distance = Math.abs(arrival.getBoundingClientRect().left - ball.getBoundingClientRect().left);
     const pace = [
       Math.max(0.24 * height, h0 * (0.52 + 0.05 * elements.length)),
-      0.3 * height + 0.22 * distance,
-      Math.max(0.26 * height, h1 * 0.9),
-      0.28 * height + 0.4 * get('.action-art').offsetWidth,
+      0.32 * height + 0.315 * distance,
+      Math.max(0.31 * height, h1 * 1.06),
+      0.31 * height + 0.48 * get('.action-art').offsetWidth,
       Math.max(0.22 * height, h2 * 0.85),
     ];
     const travel = Math.round(pace.reduce((a, b) => a + b, 0));
@@ -192,13 +192,9 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
               : n + ' 0 0 0';
       set(node, 'clip-path', 'inset(' + edge + ')');
     }
-    const out = (selector: string, x: number, y: number, dx: number, dy: number) => {
-      const el = get(selector);
-      if (el)
-        bind(clock(0, x, y), (t) => {
-          alpha(el, 1 - t);
-          shift(el, t * dx, t * dy);
-        });
+    const retire = (selector: string, a: number, b: number) => {
+      const node = get(selector);
+      if (node) bind(clock(0, a, b), (t) => alpha(node, 1 - t));
     };
     const span = (
       selector: string,
@@ -214,16 +210,19 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
         exit = clock(1, z, w);
       tracks.push(() => draw(el, enter() * (1 - exit()), exit()));
     };
-    const enter = (selector: string, x: number, y: number, dx: number, dy: number) => {
+    const enter = (selector: string, x: number, y: number, dx = 0) => {
       const el = get(selector);
       if (el)
         bind(clock(1, x, y), (t) => {
           alpha(el, t);
-          shift(el, (1 - t) * dx, (1 - t) * dy);
+          if (dx) shift(el, (1 - t) * dx, 0);
         });
     };
-    const background = clock(0, 0.12, 0.84);
-    const lastLight = clock(1, 0.12, 0.78);
+    const background = clock(0, 0.26, 0.93);
+    const lastLight = clock(1, 0.305, 0.651);
+    const closeHall = clock(1, 0.49, 0.685);
+    const aperture = clock(1, 0.579, 0.745);
+    const duskArt = get('.dusk-art');
     const felt = get('[data-layer=games-felt]');
     const shade = get('.macro-shade');
     const windowLayer = get('[data-layer=shot-room]');
@@ -237,28 +236,35 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       // Continuous base stays opaque: only the old felt, inset window and new warm sky blend.
       alpha(felt, 1 - k);
       alpha(shade, 1 - k);
-      alpha(windowLayer, k * (1 - l));
+      alpha(windowLayer, k * (1 - closeHall()));
+      // Hold the window clear of the incoming sky until the player has
+      // left. The edge follows the real room opening, not a second panel.
+      const gate = 62 + 46 * aperture();
+      set(duskArt, 'mask-image', gate >= 107.99 || !l
+        ? 'none' : 'linear-gradient(90deg,black ' + mark(gate - 6) + '%,transparent ' + mark(gate + 3.75) + '%)');
       alpha(sky, l);
       alpha(pavement, l);
       alpha(duskGrade, l);
       set(graphite, '--cold', mark(1 - k));
       set(graphite, '--warm', mark(l));
-      set(windowLayer, 'scale', mark(1 + 0.025 * (1 - k)));
+      set(windowLayer, 'scale', mark(1 + 0.128 * (1 - k) + 0.07 * l));
     });
-    out('.game-title-box .tag', 0.014, 0.217, -17, -3);
-    out('#games > .note', 0, 0.23, 0, 6);
-    out('#games > .extra', 0, 0.22, -7, 0);
-    out('[data-layer=games-cushion]', 0.122, 0.49, 0, 9);
+    // Keep each caption intact. The exit of a format leaves room for the
+    // rolling object; its shadow and point of contact are never cropped.
+    retire('.game-title-box', 0.35, 0.435);
+    retire('#games > .note', 0.105, 0.195);
+    retire('#games > .extra', 0.103, 0.19);
+    const cushion = get('[data-layer=games-cushion]');
+    bind(clock(0, 0.25, 0.64), (t) => {
+      alpha(cushion, 1 - t);
+      shift(cushion, 0, -t * h0 * 0.06);
+    });
     elements.forEach((choice, i) => {
-      const delay = 0.13 * (i / Math.max(1, elements.length - 1));
-      bind(clock(0, delay, delay + 0.2, 'power1.inOut'), (t) => {
-        alpha(choice, 1 - t);
-        shift(choice, -(12 + 4 * i) * t, 0);
-      });
+      const release = 0.115 + 0.117 * (i / Math.max(1, elements.length - 1));
+      bind(clock(0, release, release + 0.105), (t) => alpha(choice, 1 - t));
     });
-    bind(clock(0, 0.06, 0.36), (t) => mask(get('[data-layer=title-formats]'), 1 - t, 'south'));
-    const carry = clock(0, 0.214, 0.867, 'power1.inOut');
-    const shrink = clock(0, 0.215, 0.795);
+    const carry = clock(0, 0.18, 0.842, 'power1.inOut');
+    const shrink = clock(0, 0.205, 0.75);
     tracks.push(() => {
       const t = carry(),
         r = shrink();
@@ -276,61 +282,45 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       set(ball, 'visibility', t === 0 ? 'visible' : 'hidden');
       set(arrival, 'visibility', t === 1 ? 'visible' : 'hidden');
     });
-    span('.group-intro .tag', 0.39, 0.65, 0.16, 0.34, (n, t) => {
+    // First handoff: the title changes like a print cut, not a curtain
+    // crossing letters. Cast, bridge hand and cue remain one foreground.
+    const expose = (n: HTMLElement, t: number) => alpha(n, t);
+    span('.group-intro', 0.442, 0.534, 0.375, 0.461, expose);
+    span('.story-actions', 0.548, 0.655, 0.321, 0.414, expose);
+    span('.example', 0.578, 0.684, 0.266, 0.382, (n, t) => {
       alpha(n, t);
-      shift(n, 0, (1 - t) * -8);
+      set(n, '--edge-alpha', mark(t));
     });
-    span('[data-layer=title-group]', 0.423, 0.69, 0.19, 0.4, (n, t, z) => mask(n, t, z ? 'west' : 'south'));
-    span('.group-intro p:last-child', 0.58, 0.78, 0.13, 0.31, (n, t) => {
-      alpha(n, t);
-      shift(n, (t - 1) * 11, 0);
+    span('.portrait .profile-cut', 0.552, 0.809, 0.244, 0.411, (n, t) => {
+      set(n, 'scale', mark(1 + 0.09 * (1 - t)));
     });
-    span('.story-actions', 0.83, 1, 0.04, 0.235, (n, t) => {
-      alpha(n, t);
-      shift(n, 0, (1 - t) * 5);
-    });
-    span('.portrait', 0.59, 0.849, 0.09, 0.34, (n, t, z) => mask(n, t, z ? 'west' : 'east'));
-    span('.example', 0.574, 0.786, 0.12, 0.341, (n, t) => set(n, '--edge-alpha', mark(t)));
-    span('.stats', 0.69, 0.943, 0, 0.168, (n, t, z) => {
-      alpha(n, t);
-      shift(n, (1 - t) * (z ? -12 : 16), 0);
-    });
-    span('.story-frame > .note', 0.82, 0.98, 0.02, 0.22, (n, t) => alpha(n, t));
-    span('.story-frame > .stepper', 0.855, 1, 0.03, 0.225, (n, t) => alpha(n, t));
-    span('.shot-felt', 0.318, 0.61, 0.27, 0.546, (n, t) => alpha(n, t));
-    span('.shot-rail', 0.342, 0.655, 0.377, 0.59, (n, t, z) => {
+    span('.story-frame > .note', 0.607, 0.727, 0.265, 0.37, expose);
+    span('.story-frame > .stepper', 0.63, 0.736, 0.266, 0.366, expose);
+    span('.shot-felt', 0.345, 0.525, 0.535, 0.632, expose);
+    span('.shot-rail', 0.395, 0.668, 0.55, 0.657, (n, t, z) => {
       alpha(n, t);
       shift(n, (1 - t) * (z ? -29 : 14), 0);
     });
-    span('.bent', 0.427, 0.847, 0.162, 0.502, (n, t, z) => {
-      if (t >= 0.99999) {
-        set(n, 'clip-path', 'none');
-        alpha(n, 1);
-        return;
-      }
-      const cut = 122 * t - 12;
-      set(
-        n,
-        'clip-path',
-        z
-          ? 'polygon(0 0,100% 0,100% ' + mark(cut) + '%,0 ' + mark(cut - 9) + '%)'
-          : 'polygon(0 0,' + mark(cut) + '% 0,' + mark(cut + 10) + '% 100%,0 100%)',
-      );
-      alpha(n, cap(t * 5));
+    span('.bent', 0.702, 0.848, 0.508, 0.602, expose);
+    span('.action-tick', 0.824, 0.952, 0.325, 0.511, (n, t) => mask(n, t, 'west'));
+    // Second handoff: the hall opens onto the sunset from the ground
+    // upwards. The two titles have disjoint windows; no word is sliced.
+    enter('.left-elm', 0.365, 0.726, -28);
+    enter('.right-elm', 0.561, 0.831, 23);
+    const doorway = get('[data-layer=dusk-door]');
+    bind(clock(1, 0.406, 0.64), (t) => {
+      alpha(doorway, t);
+      set(doorway, 'transform-origin', '50% 62%');
+      set(doorway, 'scale', mark(1 + 0.055 * (1 - t)));
     });
-    span('.action-tick', 0.789, 0.942, 0.075, 0.22, (n, t) => mask(n, t, 'north'));
-    enter('.left-elm', 0.32, 0.71, -17, 0);
-    enter('.right-elm', 0.435, 0.78, 15, 0);
-    bind(clock(1, 0.41, 0.777), (t) => mask(get('[data-layer=dusk-door]'), t, 'north'));
-    bind(clock(1, 0.535, 0.824), (t) => mask(get('.bronze'), t, 'west'));
-    bind(clock(1, 0.594, 0.94), (t) =>
+    enter('.bronze', 0.591, 0.737);
+    bind(clock(1, 0.693, 0.966), (t) =>
       alpha(get('[data-layer=dusk-glint]'), t * (0.42 + 0.54 * Math.sin(t * Math.PI))),
     );
-    enter('.when-intro .tag', 0.469, 0.702, 0, -8);
-    bind(clock(1, 0.52, 0.802), (t) => mask(get('[data-layer=title-when]'), t, 'east'));
-    enter('.when > .note', 0.734, 0.925, 0, 4);
-    enter('.when-action p', 0.65, 0.88, 12, 0);
-    enter('.when-action .pill', 0.82, 1, 6, 0);
+    enter('.when-intro', 0.463, 0.518);
+    enter('.when > .note', 0.51, 0.62);
+    enter('.when-action p', 0.745, 0.847);
+    enter('.when-action .pill', 0.793, 0.902);
     track.to({ end: 0 }, { end: 1, duration: 1 }, 0);
     let at = scrollY + wrap.getBoundingClientRect().top;
     let lastP = -1;
@@ -342,7 +332,7 @@ export function mount(wrap: HTMLElement, scenes: HTMLElement[]): Reel | undefine
       lastP = p;
       track.progress(p, true);
       for (const apply of tracks) apply();
-      const next = p < phase(0, 0.39) ? 0 : p < phase(1, 0.4) ? 1 : 2;
+      const next = p < phase(0, 0.443) ? 0 : p < phase(1, 0.464) ? 1 : 2;
       if (next !== chapter) {
         const prev = document.activeElement;
         chapter = next;

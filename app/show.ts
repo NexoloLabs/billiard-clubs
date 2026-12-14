@@ -1,4 +1,4 @@
-import { desktop, frame, prepare, prepareType, readyPhoto, reduced, visible } from './media';
+import { desktop, frame, precise, prepare, prepareType, readyPhoto, reduced, visible } from './media';
 import { aim, localScenes } from './surfaces';
 import { direct } from './light';
 import { bindControls } from './controls';
@@ -73,7 +73,7 @@ export function startShow() {
     ];
     for (const [i, node] of [
       ...document.querySelectorAll<HTMLElement>(
-        '#club-header .brand .icon, #club-header .brand .asset, .top-nav a, .menu-toggle .icon, .hero-label, .offer .tag',
+        '#club-header .brand .icon, #club-header .brand .asset, .menu-toggle .icon',
       ),
     ].entries()) {
       if (!node.offsetWidth) continue;
@@ -138,9 +138,9 @@ export function startShow() {
     }
     const fine = desktop();
     root.dataset.profile = fine ? 'desktop' : 'flow';
-    if (fine) aim(hero, inner);
+    if (precise()) aim(hero, inner);
     const local = localScenes(inner, fine);
-    const follow = direct(inner, fine);
+    const follow = direct(inner, precise());
     redraw = () => {
       local();
       follow();
